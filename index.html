@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<meta name="claude:search" content="Reproductor de música personal que funciona en el navegador. Cargas tus propios archivos de audio, los organizas en listas de reproducción y favoritas, y los escuchas con controles de reproducir, pausa, siguiente, aleatorio y repetir. Muestra la carátula de cada canción junto a un disco de vinilo que gira, un visualizador de barras sobre una banda verde bosque y un panel de letras que puedes escribir, pegar o cargar, con resaltado sincronizado. Parecido a una app de música como Spotify o iTunes, pero con tus archivos locales; instalada como app de escritorio lee tu carpeta de música y tiene atajos y controles en la bandeja. Organiza las canciones por las carpetas donde están guardadas, permite ocultar canciones y carpetas, e incluye un buscador por nombre, artista o letra, orden por título, duración o año con barra lateral para bajar rápido, cola de reproducción visible en modo aleatorio, apartados de artistas y álbumes con carátulas y árbol por artista en la barra lateral, opción para seguir sonando aunque suene otro audio, historial de escucha con resumen mensual, temas de color y un asistente con IA que corrige nombres, arma listas y ordena letras.">
+<meta name="claude:search" content="Reproductor de música personal que funciona en el navegador. Cargas tus propios archivos de audio, los organizas en listas de reproducción y favoritas, y los escuchas con controles de reproducir, pausa, siguiente, aleatorio y repetir. Muestra la carátula de cada canción junto a un disco de vinilo que gira, un visualizador de barras sobre una banda verde bosque y un panel de letras que puedes escribir, pegar o cargar, con resaltado sincronizado. Parecido a una app de música como Spotify o iTunes, pero con tus archivos locales; instalada como app de escritorio lee tu carpeta de música y tiene atajos y controles en la bandeja. Organiza las canciones por las carpetas donde están guardadas, permite ocultar canciones y carpetas, e incluye un buscador por nombre, artista o letra, orden por título, duración o año con barra lateral para bajar rápido, cola de reproducción visible en modo aleatorio, apartados de artistas y álbumes con carátulas y árbol por artista en la barra lateral, opción para seguir sonando aunque suene otro audio, IA que explica líneas de las letras, búsqueda y pegado rápido de letras, historial de escucha con resumen mensual, temas de color y un asistente con IA que corrige nombres, arma listas y ordena letras.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;800&display=swap" rel="stylesheet">
@@ -39,7 +39,8 @@ h1,h2{font-weight:800;line-height:1.05;margin:0}
 .now{text-shadow:0 1px 14px rgba(0,0,0,.3)}
 .band-in{max-width:1240px;margin:0 auto;padding:22px 20px 28px;display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:36px;align-items:center}
 .top{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.top h1{font-size:22px;letter-spacing:-.01em}
+.top h1{font-size:22px;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
+.crest{height:34px;width:auto;flex:none;filter:drop-shadow(0 2px 6px rgba(0,0,0,.35))}
 .top .btn{background:var(--cream);color:var(--dk)}
 .top .btn.ghost{background:rgba(255,255,255,.16);color:var(--cream)}
 .top .btn.inst{background:var(--coral);color:var(--dk)}
@@ -64,7 +65,7 @@ h1,h2{font-weight:800;line-height:1.05;margin:0}
  <div id="glowArt"></div>
  <div class="band-in">
   <div class="top">
-   <h1>Mi música</h1>
+   <h1><img class="crest" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEEAAABgCAYAAABCBx/WAAAgMElEQVR42t2ceXxURbbHv1X3dnc6KwkkQICwg+wgqwoEUBBRNjERB2EcHUcdR8WVUdQQF1xQQWd0dHRwf0qiICIgKsQAgijKjshqkB1CQrbe7q16f3SnSSCBAGGevvp87ich3DpV99Sps/zOqRIAWmshhNBa63rXL3zol19K9kQJTA0IBNU3DUKAbflpnZDCPy56sH1sbOxPWms5ZcoUMjMzldY65aYvJu/YUpBnSsOl0fq0NBXadkQ6DavMt+ib9LeHpmWlGdnp2XZGRobMzMxU0394u93iPas3F3iOIaQJQnPKFqRpOaJcZqC4MHvF2FnpqRkZZm5mpgVgnvj+qkM/sb1wJwgnaBWkgAj9PLEJkBICXvJtD+Cvcg7fHt7G5kM/geEGbVdDU1T4uwC3AV4FQPYJ9H4p3s/Sg5soKi0AaYRoUvX8ymkKAZEmFB4FIJevw2+dxAS3IwLpiMQQTqJNR2jRyid3ciu1LQIIIk13tQsRabqCNI0Iog0TKQS6CpoCsLSm2PKDwwRloaqg58JFlMNNicODaTiJNsxqRUAgsAnS1A4HwunhRJZV2VvZARLdseSMfoU6rhiU1gghKpDWSAR+K8DgT+9iW/52NJrDZcfM1JwMc8qmbLm5A6TmZKhj3mOmCtGMd9VhyciXSIxKQClViabSClMabDq6i8s+uQOBRGstUnMyzL2eo0ajnAyx+TAyNSdDBQI+E0AFPLRLbMPCYc9WKadaa6SUHCg5wsC5d3DM9iGqeNOscgMBhhA0jm5AjCvqFHtN45AmoDCFpEX9FodzG2RauRVeidNTDptCHqcZ05AEd2y1JAv8paA1CAnK8ucOzLQAa3uFd+7flXM4a+9yQOM0HDSMTjqlSjCEWYnhNWDC8Q3gt/1oHYmuQhIEAr/lR6FAmBz2FHHzF1OmXj3v3nwhhAittL75y8zYI94iiZAotAjS1CfRVFohhcRvBwAk/gCxzqiOQ+ffP81nWdKQUpUr8Jkb59X1BHwgBCpEq0qJ1hopRDnNM2FCBXYIEZ7oiZwUBP9PConpiGCvp5B3Dyz/k2EYlXSIUjaB0gCm6caQslqalegZphC2iddhNZtfsO6+E/WHshXKsjANFwZGtassTviGmjGhuBihg/bm1N2Ob5yjnqNYZYfBdGOV2tbJVkSAMExUgMPKj9KnNmcBZQXpGRFQprX/mLKrtkqGib+Uo95CatLCdrkKpVCZCTExUqOdaE1Aq7DoV0fQNAxeTr2fIn8xQhjoU0mWDu7fOhHRVUtW6N/NYhrw5rBngzohuBZmtcZPWdSNrHeahdKAJqAsMEArbVbJBCGEJiNDAsXNYhr8tKns185HSg6rOTtzjZs6jMRGYVQhG4YwuLr1YGqjlTM2ISKOGzqMrhWaGoXEIGvbl5SUHsGRmERqk36FX7Gx0nuy/JeMAUghhOcPFwx7LDmuvtBa8/SP71IW8KC1JqBsrCoen+3HW8PHZ/urpFH5sWpML0gzUCWdgLLQGg6WHuGZH94F0yGTZYx/cpfrpwOkdUjSVUmryNAZUmstr/p04hr5+iWa5zvaL615X/+e2125z2me62A537lUD5878QMDQVpWmlGlThACnZGDIQYK681Nc6euLcvL2lvi0dPWfIjXCqCFqJGy/C20oDMnKbW8vP7TfC0iokSiiCqd0H74E/OYIdqntdcnOwWhlqWzjHSRbhf6S3v2nXf7dxv3bFCYLonlCykqze+uGU6FU8oGRG86dPPnHVVN/YRSy+tEaFA20Q43S8a8TnJkPZRWp7W5v4WmtMYQkj0lBxnwyd/wKgthCmmHnK0aMUFXWHKJoEPdFkSaEb87IYhxuCuZeIcw9Bl7jCCwtOL1zZ9S1xWHfYIkaK1RWlXZUwpZLRhhVxv6Bs1ulauLqtY9PnEsRVASDpXlh6JQgTobt1nroLb02D4mfv5wCFs4ccYOcLhDL1fyfCDggap8dgE4okAYlXWMEKBs8JdWM1MnmBEnj4WAQGmw70ncMSAqMeRZ6bOLHUDjkg7+3u9eEpzRqFAIbWuFQxrkHtjA3J1fIx3usERIIVGWh7HtRzCgYVcsbSOR4aAroAI88eN7HPYWIKQZDqS0HSA5KpHJ3a5HCBmOFsrHmr97FfN2fo10ulFKhb1MbfuZ2H0CbeObYVcYSwrJEU8hD6+eSQB1yjjArD54CnLPZZhkXHRLle8k/LyI7PVZEF3v+EoICd5jpLUYyFUtU6vs98za/8HvKQRHxPGw2VdM3cQ2/LnzmCr7HLW9fLwxG6hbYdUFWGXc3jWdlJjkk/p4A14yVs8koIOLd5bbQeKx/Iz6bCKRhrMCKKYRWnHEV0r3ZpegpFFpvxpaM33dB7y++WOsCn8XQmArmwRXHAmNuoe8+qDLLLXCRDJ83p0nBVmmEBQFfHRPuQQlZAVlJxAobln8BA7DxK7QTwpJScBDQOtwyH2W2wEsrZi7Y1lIJ4QwO2GCt4BrOo7mi9GvVtnv+q8e4/0f3wV3Aigr1FeBNNlzw2c0ijkZCFlzZBsXvnN1MIIsV2XSBM9Rpl36KPd1H1/lWN0+GM/afT+AI7oy3igkwnSd1oqYp7e5CsKoXDk3bZCS/aVHyPl1NZaykCGrobTCIR0UewpCyi4QmpgArZDSZPm+H0l0J4T9DqU1pjRYf3RH8ON1oAJMHFzJzfnb+XrPavx2ACOEVAX3voHP9gYXSQcqLxYSqAETUnMyzFy+JhWYuW2ZkZqTKkqtEkMAaJvG7gQe638fTsMMg6NKK1yGk/l5KxmU9UdwRh23HiHLML7DKD4YMQO/HUCGvE2BwK8sbsudRkFZPhhmiK8CbD9JsQ15e+hUjJBiLGeqy3Aya/sSBmbdcII1EmD7mNTzTzza80/hsbTWGFJysKyASateJxBcBBHIWWwOYEr443OBDAZghjA8grhgrgXQRqccdRhBtLeuM5o/dRxdjb2H9zbOwXRGYYWUlSkNLMvPkJSLGdt2WJX9nls7i0J/CdKMCEFgEuUXJEclMaH9yCr7HPKV8snWRTic0QRCYwkh0T7Fta0vp1v99if18fg9PLTqDQKAIYVlDBxonWjoM8lFjJt3/7RV+9cTYbjRaKnRKiUuudHasn3XHSjcr2NcsaJvUjuMsJkLOkmmNNhRcpCNBb8gDDOsGINmy6JjfDNaRtfHUgohjitAW9ssPbSZUssXMoVBCdHaJsYRSb/EdmHJKVfQppT8XLyfLYW7K48V6tenXluSIkLOXHgjCMpsP18f3KhtoUWs4cpvasa+aYd0jUTitT2MbDMEceUXd+rPd69COqOC8bSQWFYAVWZhGCZKKbTlqSL3oEE6MExXlc6SbfmC+uDEPgiEw41EnpR8UfpUYzkxTGfVYwW8oK0qxpIYjmA+REswIx1BfE2roMXwlXBz5zRMb5HHsksCKGcAXe7lBdFJww7o41mmk+ysADsQ/NhK2aRyCyJDzsYJfTRoXyl2ddmnasfyY1veMxxLY/tKyt/Xfo8ODms6EaYL7QtQVliGKYQwEQKhbNrGp5ASXQ9LK34/6MEZIHho05AGWwr3sacsHy0FQkBQPQsDFSjh7k7p/KXrtfx/b/cte5Hnf3grGPtU9hMEZZYfWyssZWNK4//dx9taYQiJV/krbTmzckgqgjZa6LCttpX9u/lIKWQw2at1+IMrg0DB7zJOQMnM02yi351EaIJRqRnCJbTWwfxPecofMLWoXhIqJyyg0FfM8+s+pMzyBT2x3yjGaEiTY54ChqT04eoWAzhYdpQZP7zDsJYD6JfctYpk8xlIQpGvmKnfzUT5ioJB02+OCTqo3DyFtGzYmUndxnPMV0r/rBtwmC7u73kjeUX7Oeo9RrekC0LY4xkGUFJI6rnrcNQwEML8zUmCIUx8/iI6Ne7B4jGvkeiOp+cH4zCkwfdj30dpm0Fz/8bk3rfQLemCauG504fSoYyOCFeXnJyZPjnq/G9sAQOfr4im0UnMuep5Et3xXDbnrxwoPczacVkYQnD5p3ezbv8G6rhizi2UPpXa1CqAtn3H8WnDgTDdQbf0PFsBO+CjbkQMH1/1HC3rNGHs55P58cAG1ozLoq67DqPm38+y3d8i3fHh4K5WmWBIie0tZlTrgdzfdRylAQ9O6WDaulnM35GDjIhFnSfTKoUEO0C0NPhw2LN0T2rHHbnPMmfrIr4f9yFNYxty01ePM3fLfIyoxJDbTO0zQRAES5pE1+fiRt3Df2+d0IJOBzZQ6CtBGuZpaxHOeFwhQNsIbfHOFc9yWeMeZH77Gv/84V2Wjn2XznVbce/yGcz88V0aJrbFY/sp9BadnrHnsh38KoCtFT47gF8FSI5O5J/970MFyhDnQroaBkhA+Ut5bdAjjG45kJfWzWLK8hnMHf0K/ZK78th3b/DCildokdSOrMGZxDujgkw7TRwkz7WmoNwDc0oHtra5ru3lXNd+BLa3EKOWHC0RwgdsbxHP9b+PmzqM4N2fF3LXlxm8M/wFRjTvx4vrs8lYNoO6MQ3IuuIpujfoQLG/rLzY4/wx4eTJBqGtf/S/h+TYZJTlC2OP52YKDWxvIY9e9FfuvfB6Fv6ykgnz7mHGZRmMb3sF721ZyMQlU3G5onjniqfpXr89+Z6aL4KsbZFVKOq643l54N/RlvecQ3JTmlieo9ze9Xoy+9zCtwc2MmzOLTxyyV3c1fU65u1cxo1fTkGgmTnkcYY1uxgVLi08hW45f5IQMl9aMapFKjd1SjunbWFKE6ssn7T2I/jnwAf46egvpGb9kb91u57HLrqVZXvXcP2iyQQCJfxz0MP8oc0Q/BWQ71PPtJaZIITAUjYFvpKgA0UQRp/ebyItElpgBzwh3PBMJaCAK1tdyqzLH2d38UEu+nAco1oN5h8DHmDd4a1cs+ABikoP80S/e/lr52uCEIA4c4bL2tsK8MR3/ybfUxhMN2hFjDOKfw96CKEVIgTS1jQgsrzH6Ne4Bx8Ne4YCfym9Z42nV4NOzBr2NDuO7WHk/Hs5VJDHnb1uZnLPG7GUjSGNs9p8snaKIhSGMFh1cBMPrfxXSBaCKfhLm/RiYrdx2N5jSGnWyB22fcV0TmzD7KueRwpJavZNpEQlsXD0KxwoPcJV8+4l7+BPjO96HTP63R3EDqQ8a+1TqzqhTkQd/r3mPb4/uAlDGmgdZNATfW7jgqT22P4S5CnE1ZAGtr+UprHJfDJ8OvXcdRg8+zYClo/F17xBWcDLqAUPsGXvaq5oN5w3Lp0cLiQ5EwV8XhWjIQRCa27OeQZfyDwqrYl0RPDGoIeCSE81IK6UBnbAQ2JEHHOHv0Dz2GRGz7uHLQW7WJr+Jm7D5NqFf2fVzqX0bTmQDy9/HGd5kvgMzbA4n5KglEI7o1i3fz1TV78VrCARAkvbXNKwM3/veSO299hJ1kIKibb8xBgu5lz1PF3qtWbCl1P4Im8F31z7DkmRCfxh0SMs/HkhnUN6ItYVHSoKP3c/pHZ9WwBl4XDHMfX7maw+uDm0+kGQM6PnTfRo1A3LVxwuyxFCoJWFA82Hw57mkuSu3LdsBu9vmsvy9LdpFdeIGxc/SdbGj2mSeAGzr3qO+pF1sUNV8bUSlNVuhFfuRpsoFLcvfT5cwg8ah+HgjUGTiTAjQFlBYFRrtOXj9cGPMqzZJTy9+k2eXz2TnLT/0C2pLfcuf5E317xH3dgmzLlyGi3jGmMrFc5Mn3Ugdr6YUGZ5sf2leH1FKATf7czl0W9fDSa0CPoSXRLbMKXPLdj+YhwhSzA99X4mtB3G6xvn8GDuc3wy4iX6N7qQp75/kxdWvU5MZF2yhz1D96QLQqZQnqM5l7UFqpzcutZtjcdbjMMRhUIhtGbV/vXsKzlMcnQioLC1zX0XjmNB3kqWbl3EY4MeZGLXsWRv+4q/fD6Z14c9xciWA3htw2weWvYCTmck71z+BAOb9DgpH2Jru9KZsnJmn5YJJ1bC1GaF+rR+E09ZsieFDG+P6X3v5KOktjzS62a++nUV6Z9O5OmBf+fP7UfyPz8v4rYlTxITEcdLAyYxquWAKhNChjCOq3pxvKzwtPDsCdvBrO0Mjw5XioROo4kgxm+rYC60XJldmNSOC5Pa8ePhnxky+1b+3ucWJnWfwNxdS7nhywxA0K1hJya0u7LKLWApm0V5yymzvBjCxLJ9tIlvQdekC2oAUuvzxwRDyOrjd1FZMgxhsLXwV/pl3cBfOo7hqUvuIHffWq5fOJkAAocrhqW/rODO3Gn8c8Ak7JBbXF7P4LN93PDV4xw5tgcckVCWz519/sqLNWCCOJ9M+Hr3d+wvPohhOE4SS0MalPhKuCCxFX0aduZQWQF9s/7IkKYX8+qlD7PuyDau+exeSmw/0uHCUgGkK5aX133IiOb9GdL0okq11QJBHVcdCtxlOBxuAmgiHZFnF62eU+pDa2xtY2kLoeGx72eSs30xuGIqV8BKA/wlNIpvxpIxr1HsL+OSWeNpn9CSOVc9z47CXxk5726OeI9hOKPC+U8hBEgnNy+Zyro/vE+sMyaUQBFhibKVjVTBnzWG+2vPRGpcphNDGEQYLgxhkOCugxERizMiDiMiDhkRiyMyHgwHzRPbsuLat2gT34zUj24kyhnFl1f/i4OlRxj12b3kFe2vxIBwYOaIYHfhbu5aOj2UbD13ON844UStebYSgOHi56N5zNn6JT4VwCEMfjm2F1tKtLbDViAQ8FDPGcWcK58jJaYh/T/+C4W+EtaOm4XH8jFy/n1sPLQZIuqclAEXCJSyMSLq8M7GOYxo3o8xrQbVeh7MPFsrgCOSRb+uZtEvyytQc4MREWaAVhYuaZA1bBpdEtswZsH9bMnfzppxs3CbLoZ/ejerfllBlya9KLV8bC/cjTCcwUyX1mhtg2GiUQiHm9tzn+WShp2oH5V4jpmu8lra4O/ntB2E6US66oQfIR3HzaK2kXaAD4Y+xcDGF3L7kql8vnMZ36S/TaOoRMYtepRF276kSWIbsoc+SePoemAHcEgD/GUMa9KD3kntwF8WhHANJweLD3B77nMVDDD/97FD8LyDHX7KawMkoAJlvDl4CqNb9OfhFS/z6oaPWZr+Fq3rNOHWxVPJ3jSHhNhksoc9Q+v4phT5S48XYNl+UmKSeG3ApFDeAJS2MV1xzN6ygHd+WkC0MwpLWb+9AEoARig/8FLqJMa3u5JpP77Pk9++yuejX6V70gVM+uYlXlv7P7jd8bw/9El61+8QPjFf0ZrkewrpktSWOy4cj+0pQEozGDk6o7lr+XQ25+8k1hld9TmMGs1UVEgU1HKm2PIU8MhFf+WOrmN5e/NnPLDkST4cPp3BKT15+oe3efa7N5AON/8ZnMnQpheF6qJllY6X0pon+9xKp/odsP2lwW1mOCgsy+f23Gfx2YEaJVf+a5JgSgOrLJ/buo/nsT63sGDXcm5YOInXh07l2taX8c/1H/Hg8hdBSP4xYBLXtRlMQFmY1eCOwcPjghhnFK8OfDCIWhE8biScUXy9bw07iveD4TjnuglZmwwY12E0r6Q+wDf71nHlJ7fz7IBJ/LnjKD7cuoi7c6eBHeCJi+88Do/XAHj12X4uTu7C/d1vwA5llbTWCMNZRQHn/xETyvMDI1oP5r3LH2f9ke30z76B+3reyP3dJ/BF3kpuXvwElr+EiT1uZHKvG4OxQw3h8fLI89FeN9GpQSdsf1m4kr228AR5zhLgLaRf4158NOxZdpcc5KJZExjXbiTT+t7Fyn3r+cOiyZSUHmFsp2uY3v/uMCwmziBM14DbdDHz0smYITD3XNJ7Rm1loAxpYPmK6ZzYjk+HT6fI8nLxhxMY3LgX7wyZwvoj2xmz4AHyi/ZzZZuhvHPZI+G7Wc70AwwhsbVNj/odmNzr5lAOQ56Vi0SFcP6cmFCeH0ip04QFI1/C7XTTb9YfaRnXmE9GzmDnsb0Mn38f+wvz6NusL7OumBpOkJ5tikQKA1srHu75Jy5s1A3bd+ocxqmieanPUSdIKbEDHpLc8SwYPoNG0YkMzP4zhjT4asxrHPYUMGb+A+w+vJWODbvw8bBniAodGTwXeFyEi0tN/jNoMk7ThdBWrRSiyzOtF1KWnzjTzafDp9MhoTlXfPI38koOsjRtJn7bz5j5D7B23xqSE1rwyZXPkRSZUCN4PFiSW/ERVRdsaZuuiW2Y0vsv2L4iTMMM9znbc9zyTOB0rSwiEGQPe4beDTpy/aKHWbF/Ld+NfZdYRyTpCx5iWd4K6sY2YP7wF2hZp3EIRTr9MCW+UpSvGK+vBOUrxhPwnnJbTOo+gb6NexEoOoDfX4byFeOz/OczipRBXM728/bQpxjctA935k4j6+fPWT/+YxpF1SN94UMs2P4VUe54Zg+bRtfENjWultfAC30nUugpxCEd+GwfTeMahyvlTq6BCCrXD4ZOZcWeH3EaTny2jwvqtTyrKNKsiYkSgO0v4ZVLHya9zWAeW/U6/1jzPqvGvscF8U25dclUsjfNBaebty7LoH/j7vhsP2bI369JG9y0T9Uhe3XxolY0jqlPersrTgJghRA1HrdGp+allGhvAU/0v5/bOo3h1fXZZCyfwedpM+nVoCOTVrzMa+s+JDIynjcue5Rr2gQvmnEZztoBbmuaVa3guwDEOaNqrDTNqqrbK3pW+WX53Nf7Fib3/BOztn7BbV9O4YMRM7g8pTfTfniXZ7//D4YjigGNe9AipgELdi2v9vg//6WibykN8j0FBKoJzk78zkpMKLfllgpC4sWBUiZ1vZ6pfe9k9o4cxn52D68MzmRs68G8uOYDHsh5ClzR2NpmQd5KFmz7qtb8+VoJ7B0RYPmxtI3SGkvZOA3HSUVdZkUE9mBZ8K5Cd+h8cUpMA57oewdbC3/lkRUv82S/e7it8zV8s28tL2+cTcfkLujQecny4/q/paY1eAKlRDsjkUIQ6QjeBnLAU1ApBBeDPvqzWrLnR2U6o6UDLbrWbcXVrQZwdYtBtKjTOBTJBfDbfmKcUdha4bG8mMLEkLLCQc3fzAmIMP7oNJxhf2Nn4R5m71jC7B05/Hh0J7ZGW75iNb7dSGm6XRGCKNOw/H4sW1srD6yXK/eulo9//xYDk7txTetBDG/en7hQubwhJFEO92/uyKAmeBtfRWk86jnGwrzlZG9bzJJ9aykuOwLSaSMNjRSmiDKNSLcL8fjy14asKNh4y/aCvUPyHd7oo0WFENAarWwsn0QrmVInhStSepPe+jL6NeqBI4Tbq9CdKrIGN92dH3HX4Zt0ysf3WX5y967mo22Lmb97JfuO7QFhKEyXQkgTl0FibDyJlru4fXzKl4Ob9H5NlLuNpR5Py+c3vjf2q7xVo37x5Pc4JEopKy0Fv7LB1gS8BtIQ3ZLaMaJ5f8a0Gkinem0qJUrK9cL5lBJdji4hKq362kNbyN6+mM92LWN9/jawbY0jwgYhcBpGpNtNIzOBSG18OqrlgGUPdv3jXHdExDYNiLSsNCObbEgPXpIQKVws2f3twJm7Ph+2bOeqwSVu2WVfWT62JwBKW9iWwPJK0xUlBiZfyJhWg7iqeT8aVbgd0w7dl3AmuEHN9rmuZH7zivbx2c5lfLRjCcsOrMP2ezSGS2E4BAbSEeGgcWQ96hG5vn1Cy49uaXvVJwNT+mzwEUKpszDSyDo+x4yMDPn1AGTuwEw7fLhYa/Otnz+9LPvnJWN2Fu0ZdcT01TtSWgh+HUoEegXKkvFRiQxrehHprS5lUEovoiskRm1lI6oJiKhBfaQ+4cMLfcUsylvJR9uXsOjXbykuPaoxHBrDpZEYIsIkzowi2Yjed2FC6wVprQd9PKLVZV8JIcrxeZmRkyH5GpWZmamqVepZWVnGy4mbRPndCiGGNHxh7XsjFu1aec2Wgrz+hwyP0+vzgoVCKY3lFYBsHt+Uq5unck2rQfRJ7lLpFqzg1YCnjva01ihUpW1lK5tle9cwZ0cOs3flsufYHhBSIV0a0zRwQKQzgsY6ytelQbtlXRNa/eehnjfNE0KE7ytKzckwBwxAZYpMVUPnMzwhkZ6dLbM3vSzIDF4w4cLgm72rUt7dunjCpqK867YU5rU/YJdg+S2whcb2KyyfxHCIHvXbcV2rwQxv0Z/W8U2r2C4iBJ/p8CmZiq7yhiPbmbfza7K2L2bdkW1gWxrTZSMdBoYSrkg3MV68XRpcsLl3vfaf3N5u9NvNE1J2+8uvP8lINbOm3K7TSFNVXTdWIyacyJApX08xMl/J1GQHR9Fay/9smNN7zZEtt35zeFPqrmN7mh6TNvgUaGFje8EOGG5XDJc27s4f2gxlcNM+1HPHV7i4pnJR9t6SQyza9Q0fbPuc3P0bCPjLwHDYGE6Q2jAjXcRZkjbxzX9JbdB1aYe4Js/c3DFts5fQPSxpGGlpWWSnpSmE0GdT3FmjlpGRITM7bBakZ9tBt1MQ0Mp8JPfFIfutoge/Obih0x7f4bgSZZXfwm1heSRay/rRSYxoegnXthlC38YX4jKclPhLyfl1NbO2fcH83SspLCsIirvpUoCJyyDOGUEDEVfQq2HHr3rXafHW7T0mLDKFsENrLtOy0kT7Te11+T4/lwrXM25pWVlGdnY65dIRY0ZSFCite0/OM+O2eA5cu/HQtj6HdLH0+SywUWilsbwSIUW7eq3omdSO3H1ryCv8NXRPiVsBEgciKtJNMrGqa8P233aPbT5rUq8/v2cKcTScwE/DyMjK0FXt8/8qEyozJM3ITs8uvwCeaBnBe1s+a5+z54fbNpXkXbnx2K7mh3xFKJ8NWipUAGy/xIxQCAlSS8Nl0iAinrbO5K1t6jR4855u4z7tltR5c6nyVjBraVQcpzZyqOfDkxPp2emy4kS11pEv//zRRZv2b71jQ8Gufj8V5yUU+Dwon4VwSupGxtIxuvnROEv/a1D7iz6+s/2ELUIIT/k807LSZFZa1ikV3G+2ZegMSYU7USNwoLVuNm39m7de+elfl1wy+yY99KO/fPbQ2peHa62bVVyV1JwMM0NnnPfQ9H8Bu/LMhOe+nzAAAAAASUVORK5CYII=" alt="">Mi música</h1>
    <div style="display:flex;gap:8px;flex-wrap:wrap">
    <button class="btn ghost" id="bAI" hidden aria-expanded="false"><span id="i-ai"></span>Asistente</button>
    <button class="btn ghost" id="bTheme" aria-expanded="false"><span id="i-pal"></span>Colores</button>
@@ -72,7 +73,7 @@ h1,h2{font-weight:800;line-height:1.05;margin:0}
    <label class="btn" for="file"><span id="i-add"></span>Agregar canciones</label>
    </div>
    <input id="dirIn" type="file" webkitdirectory multiple hidden>
-   <input id="file" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.flac,.aac,.opus" multiple hidden>
+   <input id="file" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.flac,.aac,.opus,.lrc,.txt" multiple hidden>
   </div>
   <div class="art" id="art"><div class="dw"><div class="disc" id="disc"><div class="label" id="lbl">♪</div></div></div><div class="cover" id="cover" role="img" aria-label="Carátula"></div></div>
   <div class="now">
@@ -278,7 +279,21 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .lyr-f{display:flex;gap:8px;flex-wrap:wrap;padding:12px 24px 18px}
 .lyr-f .btn.lt{background:var(--cream);color:var(--blue)}
 .lyr-f .btn.lg{background:rgba(255,255,255,.12)}
+.lyr-f a.btn{text-decoration:none;color:inherit}
+.lyr-f a.btn.lt{color:var(--blue)}
+.lyr-f .btn svg{width:18px;height:18px}
 .lyr-src{font-size:13px;opacity:.7;margin:0 24px}
+.lyai{width:100%;background:rgba(0,0,0,.25);border-radius:14px;padding:12px 14px;font-size:15px;line-height:1.5;max-height:32vh;overflow:auto;white-space:pre-wrap}
+.lychips{display:flex;gap:6px;flex-wrap:wrap;align-items:center;width:100%}
+.lychips span{display:inline-flex;gap:4px;align-items:center;font-size:13px;font-weight:700;opacity:.85;margin-right:2px}
+.lychips span svg{width:16px;height:16px}
+.lychips button{min-height:36px;padding:0 12px;border-radius:999px;background:rgba(255,255,255,.12);font-size:14px;font-weight:600}
+.lychips button.on{background:var(--cream);color:var(--dk)}
+.lyq{display:flex;gap:6px;width:100%}
+.lyq input{flex:1;min-height:42px;border-radius:999px;background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.25);color:var(--cream);padding:0 14px;font-size:16px}
+.lyq input::placeholder{color:rgba(255,255,255,.6)}
+.lyq button{width:42px;height:42px;border-radius:50%;background:var(--cream);color:var(--dk);display:grid;place-items:center;flex:none}
+.lyr-b p.pick{color:var(--hi);opacity:1}
 .qnow{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:center;background:rgba(0,0,0,.22);border-radius:16px;padding:10px;margin-bottom:6px}
 .qnow .cv{width:56px;height:56px;border-radius:10px;background:var(--acc) center/cover no-repeat;display:grid;place-items:center;color:var(--dk);font-weight:800;font-size:22px}
 .qnow b{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -532,12 +547,22 @@ function applyTags(s,t){
 const artUrls={};
 const artUrl=s=>s&&s.art?artUrls[s.id]||(artUrls[s.id]=URL.createObjectURL(s.art)):null;
 
+async function matchLyrFiles(lf){
+ const base=n=>norm(String(n||'').replace(/\.[^.]+$/,'').trim());let n=0;
+ for(const f of lf){const rp=f.webkitRelativePath||'',dir=rp.includes('/')?rp.slice(0,rp.lastIndexOf('/')):null,b=base(f.name);
+  const cands=songs.filter(s=>base(s.fname||s.blob?.name||(s.path||'').split(/[\\/]/).pop())===b);
+  const s=cands.find(x=>(x.folder??null)===dir)||cands[0];if(!s)continue;
+  try{const t=await f.text();if(t.trim()){await saveLyr(s.id,t);n++}}catch(e){}}
+ return n;
+}
 async function addFiles(files){
  const ok=[...files].filter(f=>/^audio\//.test(f.type)||/\.(mp3|m4a|wav|ogg|oga|flac|aac|opus|webm)$/i.test(f.name));
- if(!ok.length){toast('Esos archivos no parecen ser de audio');return}
+ const lrcs=[...files].filter(f=>/\.(lrc|txt)$/i.test(f.name));
+ if(!ok.length){if(lrcs.length){const n=await matchLyrFiles(lrcs);toast(n?`${n} ${n===1?'letra agregada':'letras agregadas'} a tus canciones`:'No encontré canciones con el mismo nombre que esos archivos de letra');render()}else toast('Esos archivos no parecen ser de audio');return}
  toast(`Agregando ${ok.length} ${ok.length>1?'canciones':'canción'}…`);
  let skipped=0;
  for(const f of ok){const rp=f.webkitRelativePath||'',folder=rp.includes('/')?rp.slice(0,rp.lastIndexOf('/')):null;if(songs.some(x=>x.fname===f.name&&x.size===f.size&&(x.folder??null)===folder)){skipped++;continue}const p=parseName(f.name),s={id:uid(),...p,added:Date.now(),dur:await getDur(f),blob:f,fname:f.name,size:f.size};if(folder!==null){s.fsrc='u';s.folder=folder;}applyTags(s,await tagsFromBlob(f));songs.push(s);if(!(await putSong(s)))saveOk=false}
+ const nl=lrcs.length?await matchLyrFiles(lrcs):0;if(nl)setTimeout(()=>toast(`${nl} ${nl===1?'letra agregada':'letras agregadas'} desde archivos .lrc/.txt`),2800);
  const n=ok.length-skipped;render();if(!n){toast('Esas canciones ya estaban en tu biblioteca');return}toast(saveOk?`${n} ${n>1?'canciones agregadas':'canción agregada'}${skipped?` (${skipped} ya estaban)`:''}`:'Agregadas, pero este navegador no permite guardarlas para la próxima vez');
 }
 
@@ -1107,15 +1132,16 @@ async function renderLyr(){
  const id=lyrEdit&&lyrFor?lyrFor:curId,s=byId(id),B=$('#lyB'),F=$('#lyF'),S=$('#lySrc');lyrIdx=-1;
  if(!s){lyrEdit=false;$('#lyT').textContent='Nada sonando';S.textContent='';B.className='lyr-b';B.innerHTML='<p class="hint">Pon una canción para ver su letra.</p>';F.innerHTML='';return}
  $('#lyT').textContent=s.title;
+ if(lyAiFor!==s.id){lyAiCtl?.abort();lyAiCtl=null;lyExplain=false;lyAiFor=s.id}
  const L=await getLyr(s);if(id!==(lyrEdit&&lyrFor?lyrFor:curId))return;lyrFor=s.id;
- if(lyrEdit){S.textContent='';B.className='lyr-b';B.innerHTML='<textarea id="lyTxt" aria-label="Letra de la canción" spellcheck="false"></textarea><p class="hint" style="margin-top:10px">Escribe o pega la letra. Si cada línea empieza con un tiempo como [01:23.45], se irá resaltando mientras suena.</p>';$('#lyTxt').value=L.text;F.innerHTML='<button class="btn lt" data-l="save">Guardar</button><button class="btn lg" data-l="cancel">Cancelar</button>';$('#lyTxt').focus();return}
- if(!L.text){S.textContent='';B.className='lyr-b';B.innerHTML='<p class="hint">Esta canción no tiene letra guardada. Puedes escribirla o pegarla, o cargar un archivo .lrc (letra sincronizada) o .txt.</p>';F.innerHTML='<button class="btn lt" data-l="edit">Escribir o pegar letra</button><button class="btn lg" data-l="file">Cargar archivo</button>';return}
+ if(lyrEdit){S.textContent='';B.className='lyr-b';B.innerHTML='<textarea id="lyTxt" aria-label="Letra de la canción" spellcheck="false"></textarea><p class="hint" style="margin-top:10px">Escribe o pega la letra. Si cada línea empieza con un tiempo como [01:23.45], se irá resaltando mientras suena.</p>';$('#lyTxt').value=L.text;F.innerHTML=`<button class="btn lt" data-l="save">Guardar</button><button class="btn lg" data-l="cancel">Cancelar</button><button class="btn lg" data-l="pasteIn">Pegar del portapapeles</button><a class="btn lg" href="${esc(lyrSearchUrl(s))}" target="_blank" rel="noopener">${I.search} Buscar letra</a>`;$('#lyTxt').focus();return}
+ if(!L.text){S.textContent='';B.className='lyr-b';B.innerHTML='<p class="hint">Esta canción no tiene letra guardada.</p><p class="hint" style="font-size:15px">La forma más rápida: toca <b>Buscar letra</b>, copia la letra en la página que se abre, vuelve aquí y toca <b>Pegar letra</b>.</p><p class="hint" style="font-size:15px">Si tienes archivos .lrc o .txt con el mismo nombre de tus canciones, agrégalos junto con ellas (o en la misma carpeta) y la letra se pone sola.</p>';F.innerHTML=`<a class="btn lt" href="${esc(lyrSearchUrl(s))}" target="_blank" rel="noopener">${I.search} Buscar letra</a><button class="btn lg" data-l="paste">Pegar letra</button><button class="btn lg" data-l="file">Cargar archivo</button>`;return}
  lyrData=parseLyr(L.text);
  S.textContent=({mine:'Letra que guardaste tú',file:'Letra incluida en el archivo de la canción',lrc:'Letra del archivo .lrc de la canción'}[L.src]||'')+(lyrData.sync?' · sincronizada':'');
  if(lyrData.sync){B.className='lyr-b sync';B.innerHTML=lyrData.sync.map((l,i)=>`<p data-i="${i}">${esc(l.txt)||'♪'}</p>`).join('')}
- else{B.className='lyr-b';B.innerHTML=lyrData.plain.map(l=>l?`<p>${esc(l)}</p>`:'<p style="height:6px"></p>').join('')}
+ else{B.className='lyr-b';B.innerHTML=lyrData.plain.map((l,i)=>l?`<p data-ln="${i}">${esc(l)}</p>`:'<p style="height:6px"></p>').join('')}
  B.scrollTop=0;syncLyr(true);
- F.innerHTML=`<button class="btn lt" data-l="edit">Editar</button><button class="btn lg" data-l="file">Cargar archivo</button>${L.src==='mine'?'<button class="btn lg" data-l="del">Borrar mi versión</button>':''}`;
+ F.innerHTML=`${smp?`<div class="lyai" id="lyAns" hidden></div><div class="lychips"><span>${I.spark} IA</span><button data-l="ai-line" class="${lyExplain?'on':''}">${lyExplain?'Toca una línea…':'Explicar una línea'}</button></div><form class="lyq" id="lyQ"><input id="lyQin" type="text" maxlength="300" placeholder="Pregunta algo sobre esta letra" aria-label="Pregunta sobre la letra"><button aria-label="Preguntar a la IA">${I.spark}</button></form>`:''}<button class="btn lt" data-l="edit">Editar</button><button class="btn lg" data-l="file">Cargar archivo</button>${L.src==='mine'?'<button class="btn lg" data-l="del">Borrar mi versión</button>':''}`;
 }
 function syncLyr(force){
  if(!lyrOpen||lyrEdit||!lyrData?.sync||lyrFor!==curId)return;
@@ -1126,10 +1152,16 @@ function syncLyr(force){
 audio.addEventListener('timeupdate',()=>syncLyr(false));
 $('#bLyr').addEventListener('click',()=>setPanel(lyrOpen?null:'lyr'));
 $('#lyX').addEventListener('click',()=>setPanel(null));
-$('#lyB').addEventListener('click',e=>{const p=e.target.closest('p[data-i]');if(p&&lyrData?.sync){audio.currentTime=lyrData.sync[+p.dataset.i].t;syncLyr(true)}});
+$('#lyB').addEventListener('click',e=>{
+ if(lyExplain){const p=e.target.closest('p[data-i],p[data-ln]');const t=p&&p.textContent.trim();if(t&&t!=='♪'){lyExplain=false;const b=$('#lyF [data-l=ai-line]');if(b){b.classList.remove('on');b.textContent='Explicar una línea'}document.querySelectorAll('#lyB p.pick').forEach(x=>x.classList.remove('pick'));p.classList.add('pick');askLyr('line',t)}return}
+ const p=e.target.closest('p[data-i]');if(p&&lyrData?.sync){audio.currentTime=lyrData.sync[+p.dataset.i].t;syncLyr(true)}});
+$('#lyF').addEventListener('submit',e=>{if(e.target.id!=='lyQ')return;e.preventDefault();const v=$('#lyQin').value.trim();if(!v)return;$('#lyQin').value='';askLyr('ask',v)});
 $('#lyF').addEventListener('click',async e=>{
+ const ab=e.target.closest('[data-l^="ai-"]');if(ab){const k=ab.dataset.l;if(k==='ai-line'){lyExplain=!lyExplain;ab.classList.toggle('on',lyExplain);ab.textContent=lyExplain?'Toca una línea…':'Explicar una línea';if(lyExplain)toast('Toca la línea de la letra que quieres entender')}return}
  const b=e.target.closest('[data-l]');if(!b)return;const a=b.dataset.l;
  if(a==='edit'){lyrEdit=true;lyrFor=curId;renderLyr()}
+ else if(a==='paste'){lyrFor=curId;let t='';try{t=await navigator.clipboard.readText()}catch(_){}if(t&&t.trim().length>20){await saveLyr(lyrFor,t);toast('Letra pegada');renderLyr()}else{lyrEdit=true;renderLyr();setTimeout(()=>toast('Mantén presionado el cuadro y toca «Pegar»'),300)}}
+ else if(a==='pasteIn'){try{const t=await navigator.clipboard.readText();if(t){$('#lyTxt').value=t;toast('Pegado')}}catch(_){toast('Mantén presionado el cuadro y toca «Pegar»')}}
  else if(a==='cancel'){lyrEdit=false;renderLyr()}
  else if(a==='save'){await saveLyr(lyrFor,$('#lyTxt').value);lyrEdit=false;toast('Letra guardada');renderLyr()}
  else if(a==='file'){lyrFor=curId;$('#lyFile').click()}
@@ -1138,6 +1170,30 @@ $('#lyF').addEventListener('click',async e=>{
 $('#lyFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f||!lyrFor)return;try{const t=await f.text();if(!t.trim()){toast('Ese archivo está vacío');return}await saveLyr(lyrFor,t);lyrEdit=false;toast('Letra cargada');renderLyr()}catch(err){toast('No se pudo leer ese archivo')}});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&lyrOpen&&!lyrEdit){lyrOpen=false;renderLyr()}});
 const barRO=new ResizeObserver(()=>document.documentElement.style.setProperty('--barh',document.querySelector('.bar').offsetHeight+'px'));barRO.observe(document.querySelector('.bar'));
+
+
+const lyrSearchUrl=s=>'https://www.google.com/search?q='+encodeURIComponent(`${s.title} ${s.artist&&s.artist!==UNK?s.artist+' ':''}letra`);
+// ---- IA para las letras ----
+let lyAiCtl=null,lyExplain=false,lyAiFor=null;
+function aiErr(e){const c=e&&e.code;return ({cancelled:'',not_granted:'No se dio permiso para usar la IA en esta app.',sampling_disabled:'La IA no está disponible en esta cuenta.',rate_limited:'Llegaste al límite de uso por ahora. Intenta más tarde.',session_expired:'Tu sesión de Claude expiró.',refused:'No puedo ayudar con eso. Prueba preguntando de otra forma.',no_key:'Para usar la IA aquí, primero guarda tu clave en el Asistente (botón de arriba).',bad_key:'La clave de la API no funcionó.',offline:'Necesitas internet para usar la IA.'})[c]??'No se pudo responder. Intenta de nuevo.'}
+async function askLyr(kind,extra){
+ if(!smp)return;const id=lyrFor||curId,s=byId(id);if(!s)return;const L=lyrCache[id]||{text:''};
+ lyAiCtl?.abort();const ctl=lyAiCtl=new AbortController(),box=$('#lyAns');if(!box)return;box.hidden=false;box.textContent='Pensando…';
+ const who=`«${s.title}»${s.artist&&s.artist!==UNK?' de '+s.artist:''}`;
+ const rule='Responde en español, cálido y claro, en uno o dos párrafos cortos, sin títulos ni viñetas. No copies la letra ni fragmentos largos: como mucho cita una línea corta entre comillas.';
+ let prompt;
+ if(false)prompt=`El usuario está escuchando la canción ${who}${s.album?' (álbum '+s.album+')':''}. Si conoces esta canción, explica de qué trata y su contexto (tema, emoción, algo interesante de cómo surgió) sin citar su letra. Si no la conoces con seguridad, dilo en una frase y no inventes nada. Responde en español, en un párrafo corto.`;
+ else{
+  const plain=L.text.replace(/\[[^\]]*\]/g,'').replace(/\n{3,}/g,'\n\n').trim().slice(0,6000);
+  const head=`Canción: ${who}.\nEsta es la letra que el usuario guardó en su app de música:\n"""\n${plain}\n"""\n\n`;
+  if(kind==='about')prompt=head+'Explica de qué trata esta canción: el tema principal, la emoción que transmite y las imágenes o metáforas más importantes. '+rule;
+  else if(kind==='line')prompt=head+`Explica qué significa esta línea dentro de la canción: «${extra}». Si tiene jerga, un doble sentido o una referencia cultural, acláralo. `+rule;
+  else prompt=head+`Pregunta del usuario sobre esta letra: ${extra}\n`+rule+' Si la pregunta pide escribir, completar o traducir la letra completa, explica amablemente que no puedes hacerlo y ofrece explicar su significado.';
+ }
+ try{await smp(prompt,{signal:ctl.signal,cache:false,onText:({text})=>{if(lyAiCtl===ctl)box.textContent=text}})}
+ catch(e){if(lyAiCtl===ctl){const m=aiErr(e);box.textContent=m||'';box.hidden=!m}}
+ if(lyAiCtl===ctl)lyAiCtl=null;
+}
 
 // ---- Asistente con IA ----
 let smp=null,aiOpen=false,aiTurns=[],aiBusy=null,undoSnap=null;
