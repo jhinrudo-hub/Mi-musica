@@ -180,11 +180,11 @@ input[type=text],input[type=search]{min-height:44px;font-size:16px;padding:0 14p
 .sortr{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap;font-size:14px;color:var(--mute)}
 .sortr select{min-height:40px;font:inherit;font-size:15px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:0 14px}
 .sortr .mini-b{color:var(--ink);font-size:14px}
-.rail{position:fixed;right:4px;top:90px;bottom:calc(var(--barh,100px) + 14px);width:26px;z-index:5;border-radius:13px;background:color-mix(in srgb,var(--card) 85%,transparent);border:1px solid var(--line);display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:8px 0;touch-action:none;cursor:pointer;user-select:none}
-.rail span{font-size:12px;line-height:1;color:var(--mute);font-weight:600}
-.rail i{position:absolute;left:3px;right:3px;height:28px;border-radius:10px;background:var(--acc);opacity:.35;pointer-events:none;top:0}
-.bub{position:fixed;right:40px;z-index:6;min-width:56px;padding:10px 16px;border-radius:16px;background:var(--acc);color:var(--dk);font-weight:800;font-size:22px;text-align:center;pointer-events:none;box-shadow:0 10px 30px rgba(0,0,0,.4)}
-@media(max-width:560px){.main{padding-right:34px}}
+.rail{position:fixed;width:18px;z-index:5;border-radius:9px;background:color-mix(in srgb,var(--card) 80%,transparent);display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:6px 0;touch-action:none;cursor:pointer;user-select:none}
+.rail span{font-size:11px;line-height:1;color:var(--mute);font-weight:700}
+.rail i{position:absolute;left:2px;right:2px;height:22px;border-radius:7px;background:var(--acc);opacity:.35;pointer-events:none;top:0}
+.bub{position:fixed;z-index:6;min-width:52px;padding:8px 14px;border-radius:14px;background:var(--acc);color:var(--dk);font-weight:800;font-size:20px;text-align:center;pointer-events:none;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+@media(max-width:560px){.main{padding-right:26px}}
 .sec{font-size:15px;color:var(--mute);font-weight:600;margin:18px 0 6px}
 .snip{color:var(--acc);font-style:italic}
 </style>
@@ -549,33 +549,34 @@ function groupLabel(id){
 const sortDirLabel=()=>({added:sortDesc?'Más recientes primero':'Más antiguas primero',title:sortDesc?'Z → A':'A → Z',artist:sortDesc?'Z → A':'A → Z',dur:sortDesc?'Largas primero':'Cortas primero',year:sortDesc?'Nuevas primero':'Antiguas primero',plays:sortDesc?'Menos primero':'Más primero'})[sortBy];
 function updSortUI(){$('#sortBy').value=sortBy;$('#sortDir').textContent='⇅ '+sortDirLabel()}
 
-// ---- Barrita para bajar rápido ----
-let railRows=[],railGroups=[];
+// ---- Barrita para bajar rápido (pegada a la lista) ----
+let railRows=[],railGroups=[],railMax=0,railRaf=0;
 function updateRail(){
- const rail=$('#rail');railRows=[...document.querySelectorAll('#view .row')];
- if(railRows.length<16||lyrOpen||aiOpen||histOpen){rail.hidden=true;return}
- railGroups=[];let last=null;
+ railRows=[...document.querySelectorAll('#view .row')];railGroups=[];let last=null;
  if(sortBy!=='added')railRows.forEach((r,i)=>{const l=groupLabel(r.dataset.id);if(l!==last){railGroups.push({l,i});last=l}});
- const H=Math.max(120,innerHeight-90-((document.querySelector('.bar')?.offsetHeight)||100)-30),max=Math.max(2,Math.floor(H/18));
- let labels=railGroups.length>1?railGroups.map(g=>g.l):[];
- if(labels.length>max){const st=labels.length/max;labels=Array.from({length:max},(_,k)=>labels[Math.floor(k*st)])}
- rail.innerHTML='<i id="railT"></i>'+(labels.length?labels.map(l=>`<span>${esc(l)}</span>`).join(''):'<span>▲</span><span>▼</span>');
- rail.hidden=false;railThumb();
+ railMax=0;railPos();
 }
-function railThumb(){
- const t=$('#railT'),rail=$('#rail');if(!t||rail.hidden||!railRows.length)return;
- const a=railRows[0].getBoundingClientRect().top+scrollY,b=railRows[railRows.length-1].getBoundingClientRect().bottom+scrollY-innerHeight+200;
- const f=Math.min(1,Math.max(0,(scrollY-a+200)/Math.max(1,b-a)));t.style.top=(f*(rail.clientHeight-28))+'px';
+function railPos(){
+ const rail=$('#rail');
+ if(railRows.length<16||lyrOpen||aiOpen||histOpen||!railRows[0].isConnected){rail.hidden=true;return}
+ const v=$('#view').getBoundingClientRect(),t0=railRows[0].getBoundingClientRect().top,b0=railRows[railRows.length-1].getBoundingClientRect().bottom;
+ const barH=document.querySelector('.bar')?.offsetHeight||100,top=Math.max(t0,12),bot=Math.min(b0,innerHeight-barH-10),H=bot-top;
+ if(H<140){rail.hidden=true;return}
+ rail.hidden=false;rail.style.top=top+'px';rail.style.height=H+'px';rail.style.left=Math.min(innerWidth-22,v.right+4)+'px';
+ const max=Math.max(2,Math.floor((H-12)/15));
+ if(max!==railMax){railMax=max;let labels=railGroups.length>1?railGroups.map(g=>g.l):[];if(labels.length>max){const st=labels.length/max;labels=Array.from({length:max},(_,k)=>labels[Math.floor(k*st)])}
+  rail.innerHTML='<i id="railT"></i>'+(labels.length?labels.map(l=>`<span>${esc(l)}</span>`).join(''):'<span>▲</span><span>▼</span>')}
+ const f=Math.min(1,Math.max(0,(top-t0)/Math.max(1,(b0-t0)-H)));$('#railT').style.top=(f*(H-22))+'px';
 }
-addEventListener('scroll',railThumb,{passive:true});addEventListener('resize',()=>updateRail());
+addEventListener('scroll',()=>{if(!railRaf)railRaf=requestAnimationFrame(()=>{railRaf=0;railPos()})},{passive:true});addEventListener('resize',()=>{railMax=0;railPos()});
 {
  const rail=$('#rail'),bub=$('#bub');let down=false;
  const go=e=>{
   const r=rail.getBoundingClientRect(),f=Math.min(.9999,Math.max(0,(e.clientY-r.top)/r.height));let row,label;
   if(railGroups.length>1){const g=railGroups[Math.floor(f*railGroups.length)];row=railRows[g.i];label=g.l}
   else{const i=Math.floor(f*railRows.length);row=railRows[i];label=(i+1)+''}
-  if(!row)return;scrollTo({top:row.getBoundingClientRect().top+scrollY-110});
-  bub.textContent=label;bub.hidden=false;bub.style.top=Math.min(innerHeight-80,Math.max(70,e.clientY-28))+'px';
+  if(!row)return;scrollTo({top:row.getBoundingClientRect().top+scrollY-Math.max(60,e.clientY-30)});
+  bub.textContent=label;bub.hidden=false;bub.style.top=Math.min(innerHeight-80,Math.max(20,e.clientY-24))+'px';bub.style.left=Math.max(8,r.left-bub.offsetWidth-10)+'px';
  };
  rail.addEventListener('pointerdown',e=>{down=true;try{rail.setPointerCapture(e.pointerId)}catch(_){}go(e);e.preventDefault()});
  rail.addEventListener('pointermove',e=>{if(down)go(e)});
@@ -682,7 +683,7 @@ $('#hpB').addEventListener('click',async e=>{
   const data={mes:mName(k),enCurso:k===mKey(new Date()),minutos:Math.round(st.sec/60),reproducciones:st.plays,cancionesDistintas:st.distinct,diasConMusica:st.days,mejorRacha:st.best,top:st.songsTop.map(x=>({cancion:x.l,artista:x.sub,veces:x.n})),artistas:st.artists.map(x=>({artista:x.l,veces:x.n})),minutosPorFranja:Object.fromEntries(st.parts.map((l,i)=>[l,Math.round(st.part[i]/60)])),minutosPorDia:Object.fromEntries(DIA.map((d,i)=>[d,Math.round(st.wd[i]/60)])),minutosMesAnterior:Math.round(st.prevSec/60)};
   try{const {text}=await smp(`Eres el asistente de una app de música personal. Con estos datos del historial de escucha de un mes, escribe en español un análisis cálido y concreto de 2 o 3 párrafos cortos: qué dice de sus gustos y hábitos (horarios, días, artistas, variedad), algo curioso que notes y una sugerencia para el próximo mes (por ejemplo una lista que podría armar con lo que ya escucha). Usa solo estos datos, no inventes cifras ni canciones. Sin títulos ni viñetas.\n\nDatos:\n${JSON.stringify(data)}`,{signal:aiRecapCtl.signal,cache:false,onText:({text})=>{out.textContent=text}});
    if(k<mKey(new Date()))LS.set('recapAI:'+k,text);else LS.set('recapAI:'+k,text);
-  }catch(err){out.textContent=err?.code==='cancelled'?'':(err?.code==='rate_limited'?'Llegaste al límite de uso por ahora. Intenta más tarde.':err?.code==='not_granted'?'No se dio permiso para usar la IA.':'No se pudo hacer el análisis. Intenta de nuevo.')}
+  }catch(err){out.textContent=err?.code==='cancelled'?'':(err?.code==='rate_limited'?'Llegaste al límite de uso por ahora. Intenta más tarde.':err?.code==='not_granted'?'No se dio permiso para usar la IA.':err?.code==='no_key'?'Para el análisis con IA, primero guarda tu clave en el Asistente (arriba).':err?.code==='bad_key'?'La clave de la API no funcionó.':err?.code==='offline'?'Necesitas internet para el análisis con IA.':'No se pudo hacer el análisis. Intenta de nuevo.')}
   aiRecapCtl=null;a.textContent='Volver a analizar con IA';
  }
 });
@@ -984,10 +985,23 @@ function setPanel(which){
 }
 function renderAI(){
  const B=$('#aiB');let h='';
+ const needKey=smp&&smp.isApi&&!apiKey();$('#aiF').hidden=needKey;
+ if(needKey){
+  B.innerHTML=`<div class="msg a">Aquí estás usando la app fuera de Claude, así que el asistente necesita una clave de la API de Claude. Es aparte de tu suscripción y se paga por uso: cada petición cuesta muy poco (normalmente menos de un centavo de dólar).</div>
+  <div class="msg a">Cómo conseguirla:
+1. Entra a <a href="https://console.anthropic.com" target="_blank" rel="noopener" style="color:var(--hi)">console.anthropic.com</a> e inicia sesión.
+2. En «Billing» agrega un poco de crédito (por ejemplo 5 dólares).
+3. En «API Keys» crea una clave nueva y cópiala.
+4. Pégala aquí abajo.</div>
+  <form id="keyForm" class="aiF" style="padding:0"><input id="keyIn" type="password" autocomplete="off" placeholder="sk-ant-…" aria-label="Clave de la API" style="flex:1;min-height:48px;font-size:16px;color:var(--cream);background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.25);border-radius:16px;padding:0 14px"><button class="btn lt">Guardar</button></form>
+  <p class="hint" style="font-size:14px">La clave se guarda solo en este dispositivo y únicamente se envía a Anthropic. No la compartas con nadie.</p>`;
+  return;
+ }
  if(!aiTurns.length)h+=`<div class="msg a">Hola. Puedo corregir títulos y artistas, crear y organizar listas, limpiar letras que ya tengas guardadas, buscar o poner música. Todo lo que cambie se puede deshacer.</div><div class="chips">${AI_TIPS.map(t=>`<button type="button" data-tip="${esc(t)}">${esc(t)}</button>`).join('')}</div>`;
  h+=aiTurns.map(t=>`<div class="msg ${t.role==='user'?'u':'a'}">${esc(t.show||t.content)}</div>`).join('');
  if(aiBusy)h+=`<div class="msg a">Pensando…<button type="button" class="lk" data-stop="1">Detener</button></div>`;
  if(undoSnap&&!aiBusy)h+=`<div class="chips"><button type="button" data-undo="1">Deshacer los últimos cambios</button></div>`;
+ if(smp&&smp.isApi&&!aiBusy)h+=`<div class="chips" style="margin-top:auto"><button type="button" data-nokey="1">Quitar mi clave de este dispositivo</button></div>`;
  B.innerHTML=h;B.scrollTop=B.scrollHeight;$('#aiSend').disabled=!!aiBusy;
 }
 function applyAI(acts,map){
@@ -1025,7 +1039,7 @@ async function aiSend(text){
   const sum=applyAI(Array.isArray(res?.actions)?res.actions:[],map);
   aiTurns.push({role:'assistant',content:reply+(sum?` (Hecho: ${sum})`:''),show:reply+(sum?'\n\n✓ '+sum:'')});
  }catch(e){
-  const c=e&&e.code;const m={cancelled:'Detenido.',not_granted:'No se dio permiso para usar la IA en esta app.',sampling_disabled:'La IA no está disponible en esta cuenta.',rate_limited:'Hiciste muchas peticiones seguidas o llegaste a tu límite de uso. Espera un rato y vuelve a intentarlo.',session_expired:'Tu sesión de Claude expiró. Vuelve a iniciar sesión.',refused:'No puedo ayudar con eso. Prueba con otra petición.',invalid_json:'No me salió bien la respuesta. Intenta de nuevo, quizá con otras palabras.'}[c]||'Hubo un problema de conexión. Intenta de nuevo.';
+  const c=e&&e.code;const m={cancelled:'Detenido.',not_granted:'No se dio permiso para usar la IA en esta app.',sampling_disabled:'La IA no está disponible en esta cuenta.',rate_limited:'Hiciste muchas peticiones seguidas o llegaste a tu límite de uso. Espera un rato y vuelve a intentarlo.',session_expired:'Tu sesión de Claude expiró. Vuelve a iniciar sesión.',refused:'No puedo ayudar con eso. Prueba con otra petición.',invalid_json:'No me salió bien la respuesta. Intenta de nuevo, quizá con otras palabras.',no_key:'Primero guarda tu clave de la API.',bad_key:'La clave no funcionó. Revisa que esté bien copiada y que tu cuenta tenga crédito.',offline:'Necesitas internet para usar el asistente.',api_400:'La API rechazó la petición. Revisa que tu cuenta tenga crédito o intenta con una biblioteca más pequeña.'}[c]||'Hubo un problema de conexión. Intenta de nuevo.';
   aiTurns.push({role:'assistant',content:m,show:m});
  }
  aiBusy=null;renderAI();
@@ -1043,9 +1057,34 @@ $('#bAI').addEventListener('click',()=>setPanel(aiOpen?null:'ai'));
 $('#aiX').addEventListener('click',()=>setPanel(null));
 $('#aiF').addEventListener('submit',e=>{e.preventDefault();const v=$('#aiIn').value;$('#aiIn').value='';aiSend(v)});
 $('#aiIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#aiF').requestSubmit()}});
-$('#aiB').addEventListener('click',e=>{const t=e.target.closest('[data-tip]');if(t)return aiSend(t.dataset.tip);if(e.target.closest('[data-stop]'))return aiBusy?.abort();if(e.target.closest('[data-undo]'))aiUndo()});
+$('#aiB').addEventListener('submit',e=>{if(e.target.id!=='keyForm')return;e.preventDefault();const k=$('#keyIn').value.trim();if(!/^sk-ant-/.test(k)){toast('Esa clave no parece válida: debe empezar por sk-ant-');return}LS.set('apiKey',k);toast('Clave guardada');renderAI();$('#aiIn').focus()});
+$('#aiB').addEventListener('click',e=>{if(e.target.closest('[data-nokey]')){LS.set('apiKey','');toast('Clave quitada');renderAI();return}const t=e.target.closest('[data-tip]');if(t)return aiSend(t.dataset.tip);if(e.target.closest('[data-stop]'))return aiBusy?.abort();if(e.target.closest('[data-undo]'))aiUndo()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&aiOpen){setPanel(null);$('#bAI').focus()}});
-async function initAI(){try{smp=await window.claude?.use?.('sample')}catch(e){smp=null}if(smp)$('#bAI').hidden=false}
+const API_MODEL='claude-haiku-5-5';
+const apiKey=()=>LS.get('apiKey','');
+function makeApiSample(){
+ const call=async(input,opts={})=>{
+  const key=apiKey();if(!key)throw {code:'no_key'};
+  if(navigator.onLine===false)throw {code:'offline'};
+  const msgs=[];for(const m of (typeof input==='string'?[{role:'user',content:input}]:input)){const l=msgs[msgs.length-1];if(l&&l.role===m.role)l.content+='\n\n'+m.content;else msgs.push({role:m.role,content:m.content})}
+  let res;try{res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',signal:opts.signal,headers:{'x-api-key':key,'anthropic-version':'2023-06-01','content-type':'application/json','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:API_MODEL,max_tokens:4096,messages:msgs})})}
+  catch(e){throw {code:e&&e.name==='AbortError'?'cancelled':'offline'}}
+  if(!res.ok)throw {code:res.status===401||res.status===403?'bad_key':res.status===429?'rate_limited':res.status===400?'api_400':'upstream_error'};
+  const j=await res.json(),text=(j.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('');
+  if(!text.trim())throw {code:'empty_completion'};
+  opts.onText&&opts.onText({text,delta:text});return {text,truncated:j.stop_reason==='max_tokens'};
+ };
+ call.json=async(input,opts={})=>{
+  const extra='\n\nResponde únicamente con JSON válido, sin texto antes ni después.';
+  const inp=typeof input==='string'?input+extra:input.map((m,i)=>i===input.length-1?{...m,content:m.content+extra}:m);
+  const {text}=await call(inp,opts);
+  const tries=[text,(text.match(/```(?:json)?\s*([\s\S]*?)```/)||[])[1],(()=>{const a=text.search(/[\[{]/),b=Math.max(text.lastIndexOf('}'),text.lastIndexOf(']'));return a>=0&&b>a?text.slice(a,b+1):null})()];
+  for(const t of tries){if(!t)continue;try{return JSON.parse(t)}catch(e){}}
+  throw {code:'invalid_json',text};
+ };
+ call.isApi=true;return call;
+}
+async function initAI(){try{smp=await window.claude?.use?.('sample')}catch(e){smp=null}if(!smp)smp=makeApiSample();$('#bAI').hidden=false;if(histOpen)renderHist()}
 
 // ---- App de escritorio ----
 let dk=null,trayOn=false,trayKey='',trayIcon=null,mod='Ctrl',sysDenied=false;
