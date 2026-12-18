@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<meta name="claude:search" content="Reproductor de música personal que funciona en el navegador. Cargas tus propios archivos de audio, los organizas en listas de reproducción y favoritas, y los escuchas con controles de reproducir, pausa, siguiente, aleatorio y repetir. Muestra la carátula de cada canción junto a un disco de vinilo que gira, un visualizador de barras sobre una banda verde bosque y un panel de letras que puedes escribir, pegar o cargar, con resaltado sincronizado. Parecido a una app de música como Spotify o iTunes, pero con tus archivos locales; instalada como app de escritorio lee tu carpeta de música y tiene atajos y controles en la bandeja. Organiza las canciones por las carpetas donde están guardadas, permite ocultar canciones y carpetas, e incluye un buscador por nombre, artista o letra, orden por título, duración o año con barra lateral para bajar rápido, cola de reproducción visible en modo aleatorio, apartados de artistas y álbumes con carátulas y árbol por artista en la barra lateral, opción para seguir sonando aunque suene otro audio, IA que explica líneas de las letras, búsqueda y pegado rápido de letras, historial de escucha con resumen mensual, temas de color y un asistente con IA que corrige nombres, arma listas y ordena letras.">
+<meta name="claude:search" content="Reproductor de música personal que funciona en el navegador. Cargas tus propios archivos de audio, los organizas en listas de reproducción y favoritas, y los escuchas con controles de reproducir, pausa, siguiente, aleatorio y repetir. Muestra la carátula de cada canción junto a un disco de vinilo que gira, un visualizador de barras sobre una banda verde bosque y un panel de letras que puedes escribir, pegar o cargar, con resaltado sincronizado. Parecido a una app de música como Spotify o iTunes, pero con tus archivos locales; instalada como app de escritorio lee tu carpeta de música y tiene atajos y controles en la bandeja. Organiza las canciones por las carpetas donde están guardadas, permite ocultar canciones y carpetas, e incluye un buscador por nombre, artista o letra, orden por título, duración o año con barra lateral para bajar rápido, cola de reproducción visible en modo aleatorio, apartados de artistas y álbumes con carátulas, opción para seguir sonando aunque suene otro audio, IA que explica líneas de las letras, búsqueda y pegado rápido de letras, historial de escucha con resumen mensual, temas de color y un asistente con IA que corrige nombres, arma listas y ordena letras.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;800&display=swap" rel="stylesheet">
@@ -121,7 +121,6 @@ input[type=text],input[type=search]{min-height:44px;font-size:16px;padding:0 14p
   <h3>Tu colección</h3>
   <div class="navl" id="nav"></div>
   <div id="fWrap" hidden><h3 style="margin-top:20px">Carpetas</h3><div class="navf" id="navF"></div></div>
-  <div id="aWrap" hidden><h3 style="margin-top:20px">Por artista</h3><div class="navf" id="navA"></div></div>
   <form class="newl" id="newForm">
    <input id="newName" type="text" placeholder="Nueva lista" aria-label="Nombre de la nueva lista" maxlength="60">
    <button aria-label="Crear lista" id="i-plus"></button>
@@ -881,15 +880,7 @@ function renderNav(){
   if(n.kids&&!op)skip=n.k;
  }
  $('#navF').innerHTML=out;
- // artist tree: artist -> albums
- const arts=[...LB.ar.values()].sort((a,b)=>(a.name===UNK)-(b.name===UNK)||coll.compare(a.name,b.name));
- $('#aWrap').hidden=!arts.length;
- $('#navA').innerHTML=arts.map(a=>{
-  const v='artist:'+a.key,albs=[...a.albums].map(k=>LB.al.get(k)).filter(Boolean).sort((x,y)=>(x.year||9999)-(y.year||9999)||coll.compare(x.name,y.name)),op=openArts.has(a.key)&&albs.length>0;
-  let h=`<div class="ni fd${view===v?' sel':''}" style="--dp:0">${albs.length?`<button class="tg" data-atog="${esc(a.key)}" aria-expanded="${op}" aria-label="${op?'Contraer':'Ver álbumes de'} ${esc(a.name)}">${I.caret}</button>`:'<span class="tg"></span>'}<button data-view="${esc(v)}"><span>${esc(a.name)}</span><span class="n">${a.ids.length}</span></button>${a.ids.length>1?`<button class="sh" data-shuf="${esc(v)}" aria-label="Reproducir ${esc(a.name)} en aleatorio" title="Aleatorio">${I.shufS}</button>`:''}</div>`;
-  if(op)h+=albs.map(b=>{const bv='album:'+b.key;return `<div class="ni fd${view===bv?' sel':''}" style="--dp:1"><span class="tg">${I.disc}</span><button data-view="${esc(bv)}" title="${esc(b.name)}${b.year?' ('+b.year+')':''}"><span>${esc(b.name)}</span><span class="n">${b.ids.length}</span></button>${b.ids.length>1?`<button class="sh" data-shuf="${esc(bv)}" aria-label="Reproducir el álbum ${esc(b.name)} en aleatorio" title="Aleatorio">${I.shufS}</button>`:''}</div>`}).join('');
-  return h;
- }).join('');
+
 }
 let renaming=false,confirmList=false;
 function rowHtml(id,i,sub){
@@ -1029,7 +1020,7 @@ addEventListener('drop',e=>{e.preventDefault();dc=0;drop.classList.remove('show'
 const listIds=id=>id.startsWith('artist:')?songs.filter(s=>visible(s)&&artistKey(s)===id.slice(7)).map(s=>s.id):id.startsWith('album:')?albumOrder(songs.filter(s=>visible(s)&&s.album&&albumKey(s)===id.slice(6)).map(s=>s.id)):id.startsWith('dir:')?songs.filter(s=>visible(s)&&inDir(s,id.slice(4))).map(s=>s.id):(id==='all'?songs.map(s=>s.id):(lists.find(l=>l.id===id)?.songs||[]).filter(byId)).filter(x=>visible(byId(x)));
 const openArts=new Set(LS.get('openA',[]));
 function navClick(e){const at=e.target.closest('[data-atog]');if(at){const k=at.dataset.atog;openArts.has(k)?openArts.delete(k):openArts.add(k);LS.set('openA',[...openArts]);renderNav();return}const tg=e.target.closest('[data-tog]');if(tg){const k=tg.dataset.tog;openDirs.has(k)?openDirs.delete(k):openDirs.add(k);LS.set('open',[...openDirs]);renderNav();return}const sh=e.target.closest('button[data-shuf]');if(sh){const id=sh.dataset.shuf;playList(listIds(id),0,id,true);toast('Aleatorio: '+viewName(id));return}const b=e.target.closest('button[data-view]');if(!b)return;view=b.dataset.view;q='';$('#q').value='';renaming=false;confirmList=false;render()}
-$('#nav').addEventListener('click',navClick);$('#navF').addEventListener('click',navClick);$('#navA').addEventListener('click',navClick);
+$('#nav').addEventListener('click',navClick);$('#navF').addEventListener('click',navClick);
 function newList(name,songId){name=name.trim();if(!name)return null;const l={id:uid(),name,songs:songId?[songId]:[]};lists.push(l);saveLists();return l}
 $('#newForm').addEventListener('submit',e=>{e.preventDefault();const l=newList($('#newName').value);if(l){$('#newName').value='';view=l.id;render();toast('Lista creada: '+l.name)}});
 
