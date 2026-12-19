@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<meta name="claude:search" content="Reproductor de música personal que funciona en el navegador. Cargas tus propios archivos de audio, los organizas en listas de reproducción y favoritas, y los escuchas con controles de reproducir, pausa, siguiente, aleatorio y repetir. Muestra la carátula de cada canción junto a un disco de vinilo que gira, un visualizador de barras sobre una banda verde bosque y un panel de letras que puedes escribir, pegar o cargar, con resaltado sincronizado. Parecido a una app de música como Spotify o iTunes, pero con tus archivos locales; instalada como app de escritorio lee tu carpeta de música y tiene atajos y controles en la bandeja. Organiza las canciones por las carpetas donde están guardadas, permite ocultar canciones y carpetas, e incluye un buscador por nombre, artista o letra, orden por título, duración o año con barra lateral para bajar rápido, cola de reproducción visible en modo aleatorio, apartados de artistas y álbumes con carátulas, opción para seguir sonando aunque suene otro audio, IA que explica líneas de las letras, pestaña para ver qué canciones tienen letra, búsqueda y pegado rápido de letras, historial de escucha con resumen mensual, temas de color y un asistente con IA que corrige nombres, arma listas y ordena letras.">
+<meta name="claude:search" content="Reproductor de música personal que funciona en el navegador. Cargas tus propios archivos de audio, los organizas en listas de reproducción y favoritas, y los escuchas con controles de reproducir, pausa, siguiente, aleatorio y repetir. Muestra la carátula de cada canción junto a un disco de vinilo que gira, un visualizador de barras sobre una banda verde bosque y un panel de letras que puedes escribir, pegar o cargar, con resaltado sincronizado. Parecido a una app de música como Spotify o iTunes, pero con tus archivos locales; instalada como app de escritorio lee tu carpeta de música y tiene atajos y controles en la bandeja. Organiza las canciones por las carpetas donde están guardadas, permite ocultar canciones y carpetas, e incluye un buscador por nombre, artista o letra, orden por título, duración o año con barra lateral para bajar rápido, cola de reproducción visible en modo aleatorio, apartados de artistas y álbumes con carátulas, opción para seguir sonando aunque suene otro audio, IA que explica líneas de las letras, pestaña para ver qué canciones tienen letra, botón para escanear la carpeta de música, búsqueda y pegado rápido de letras, historial de escucha con resumen mensual, temas de color y un asistente con IA que corrige nombres, arma listas y ordena letras.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;800&display=swap" rel="stylesheet">
@@ -125,6 +125,12 @@ input[type=text],input[type=search]{min-height:44px;font-size:16px;padding:0 14p
    <input id="newName" type="text" placeholder="Nueva lista" aria-label="Nombre de la nueva lista" maxlength="60">
    <button aria-label="Crear lista" id="i-plus"></button>
   </form>
+  <div class="desk" id="scanBox">
+   <h3>Carpeta de música</h3>
+   <button class="btn dk" id="bScanW">Escanear carpeta de música</button>
+   <button class="btn dk" id="bRescanW" hidden style="background:var(--card);color:var(--ink);border:1.5px solid var(--line)">Volver a escanear</button>
+   <p id="scanMsg">Elige la carpeta donde guardas tu música. Se agregan las canciones con sus subcarpetas y los archivos .lrc de letras. Las que ya tienes no se repiten.</p>
+  </div>
   <div class="desk" id="desk" hidden>
    <h3>Carpeta de música</h3>
    <form class="newl" id="dirForm" style="margin-top:0">
@@ -553,7 +559,7 @@ const artUrl=s=>s&&s.art?artUrls[s.id]||(artUrls[s.id]=URL.createObjectURL(s.art
 
 async function matchLyrFiles(lf){
  const base=n=>norm(String(n||'').replace(/\.[^.]+$/,'').trim());let n=0;
- for(const f of lf){const rp=f.webkitRelativePath||'',dir=rp.includes('/')?rp.slice(0,rp.lastIndexOf('/')):null,b=base(f.name);
+ for(const f of lf){const rp=relMap.get(f)||f.webkitRelativePath||'',dir=rp.includes('/')?rp.slice(0,rp.lastIndexOf('/')):null,b=base(f.name);
   const cands=songs.filter(s=>base(s.fname||s.blob?.name||(s.path||'').split(/[\\/]/).pop())===b);
   const s=cands.find(x=>(x.folder??null)===dir)||cands[0];if(!s)continue;
   try{const t=await f.text();if(t.trim()){await saveLyr(s.id,t);n++}}catch(e){}}
@@ -565,7 +571,7 @@ async function addFiles(files){
  if(!ok.length){if(lrcs.length){const n=await matchLyrFiles(lrcs);toast(n?`${n} ${n===1?'letra agregada':'letras agregadas'} a tus canciones`:'No encontré canciones con el mismo nombre que esos archivos de letra');render()}else toast('Esos archivos no parecen ser de audio');return}
  toast(`Agregando ${ok.length} ${ok.length>1?'canciones':'canción'}…`);
  let skipped=0;
- for(const f of ok){const rp=f.webkitRelativePath||'',folder=rp.includes('/')?rp.slice(0,rp.lastIndexOf('/')):null;if(songs.some(x=>x.fname===f.name&&x.size===f.size&&(x.folder??null)===folder)){skipped++;continue}const p=parseName(f.name),s={id:uid(),...p,added:Date.now(),dur:await getDur(f),blob:f,fname:f.name,size:f.size};if(folder!==null){s.fsrc='u';s.folder=folder;}applyTags(s,await tagsFromBlob(f));songs.push(s);if(!(await putSong(s)))saveOk=false}
+ for(const f of ok){const rp=relMap.get(f)||f.webkitRelativePath||'',folder=rp.includes('/')?rp.slice(0,rp.lastIndexOf('/')):null;if(songs.some(x=>x.fname===f.name&&x.size===f.size&&(x.folder??null)===folder)){skipped++;continue}const p=parseName(f.name),s={id:uid(),...p,added:Date.now(),dur:await getDur(f),blob:f,fname:f.name,size:f.size};if(folder!==null){s.fsrc='u';s.folder=folder;}applyTags(s,await tagsFromBlob(f));songs.push(s);if(!(await putSong(s)))saveOk=false}
  const nl=lrcs.length?await matchLyrFiles(lrcs):0;if(nl)setTimeout(()=>toast(`${nl} ${nl===1?'letra agregada':'letras agregadas'} desde archivos .lrc/.txt`),2800);
  const n=ok.length-skipped;render();if(!n){toast('Esas canciones ya estaban en tu biblioteca');return}toast(saveOk?`${n} ${n>1?'canciones agregadas':'canción agregada'}${skipped?` (${skipped} ya estaban)`:''}`:'Agregadas, pero este navegador no permite guardarlas para la próxima vez');
 }
@@ -900,7 +906,7 @@ function renderNav(){
 let renaming=false,confirmList=false;
 function rowHtml(id,i,sub){
  const s=byId(id),c=id===curId;
- return `<li class="row${c?' cur':''}" data-id="${esc(id)}"><span class="num">${c?`<span class="eq${audio.paused?' off':''}"><i></i><i></i><i></i></span>`:(s.art?`<img src="${esc(artUrl(s))}" alt="">`:i+1)}</span><div class="info" data-act="play" data-i="${i}"><div class="t">${esc(s.title)}${hasLyr(s)?`<span class="hl" title="Tiene letra" aria-label="Tiene letra">${I.lyr}</span>`:""}</div><div class="a">${sub?'<span class="snip">“'+esc(sub)+'”</span> · ':''}<span class="lnk" data-go="artist:${esc(artistKey(s))}">${esc(s.artist)}</span>${s.album&&!view.startsWith('album:')?` · <span class="lnk" data-go="album:${esc(albumKey(s))}">${esc(s.album)}</span>`:''}${sortBy==='year'&&s.year?' · '+s.year:''}${sortBy==='plays'&&playCount(id)?' · '+playCount(id)+(playCount(id)===1?' vez':' veces'):''}</div></div><button class="ib${isFav(id)?' fav':''}" data-act="fav" aria-label="${isFav(id)?'Quitar de favoritas':'Agregar a favoritas'}">${isFav(id)?I.heartF:I.heart}</button><button class="ib" data-act="add" aria-label="Más opciones: listas y editar">${I.plus}</button><span class="dur">${s.dur?fmt(s.dur):''}</span>${view==='hidden'&&!q.trim()?`<button class="ib" data-act="unhide" aria-label="Mostrar de nuevo" title="Mostrar de nuevo">${I.eye}</button>`:q.trim()||view.startsWith('dir:')||(view==='all'&&s.path)?'<span></span>':`<button class="ib" data-act="del" aria-label="${view==='all'?'Borrar de la biblioteca':'Quitar de la lista'}">${I.x}</button>`}</li>`;
+ return `<li class="row${c?' cur':''}" data-id="${esc(id)}"><span class="num">${c?`<span class="eq${audio.paused?' off':''}"><i></i><i></i><i></i></span>`:(s.art?`<img src="${esc(artUrl(s))}" alt="">`:i+1)}</span><div class="info" data-act="play" data-i="${i}"><div class="t">${esc(s.title)}${hasLyr(s)?`<span class="hl" title="Tiene letra" aria-label="Tiene letra">${I.lyr}</span>`:""}</div><div class="a">${sub?'<span class="snip">“'+esc(sub)+'”</span> · ':''}${esc(s.artist)}${s.album&&!view.startsWith('album:')?' · '+esc(s.album):''}${sortBy==='year'&&s.year?' · '+s.year:''}${sortBy==='plays'&&playCount(id)?' · '+playCount(id)+(playCount(id)===1?' vez':' veces'):''}</div></div><button class="ib${isFav(id)?' fav':''}" data-act="fav" aria-label="${isFav(id)?'Quitar de favoritas':'Agregar a favoritas'}">${isFav(id)?I.heartF:I.heart}</button><button class="ib" data-act="add" aria-label="Más opciones: listas y editar">${I.plus}</button><span class="dur">${s.dur?fmt(s.dur):''}</span>${view==='hidden'&&!q.trim()?`<button class="ib" data-act="unhide" aria-label="Mostrar de nuevo" title="Mostrar de nuevo">${I.eye}</button>`:q.trim()||view.startsWith('dir:')||(view==='all'&&s.path)?'<span></span>':`<button class="ib" data-act="del" aria-label="${view==='all'?'Borrar de la biblioteca':'Quitar de la lista'}">${I.x}</button>`}</li>`;
 }
 function renderView(){
  libCache=null;
@@ -1025,7 +1031,7 @@ $('#bRep').addEventListener('click',()=>{repeat={off:'all',all:'one',one:'off'}[
 try{if('mediaSession' in navigator){const m=navigator.mediaSession;m.setActionHandler('play',()=>{userPaused=false;if(curId)audio.play().catch(()=>{});else toggle()});m.setActionHandler('pause',()=>{userPaused=true;audio.pause()});m.setActionHandler('nexttrack',()=>next(false));m.setActionHandler('previoustrack',prev)}}catch(e){}
 
 $('#file').addEventListener('change',e=>{addFiles(e.target.files);e.target.value=''});
-$('#dirIn').addEventListener('change',e=>{addFiles(e.target.files);e.target.value=''});
+$('#dirIn').addEventListener('change',async e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length)return;const before=songs.length;$('#scanMsg').textContent='Buscando canciones…';await addFiles(fs);const n=songs.length-before,top=(fs[0].webkitRelativePath||'').split('/')[0];$('#scanMsg').textContent=`Listo: ${n} ${n===1?'canción nueva':'canciones nuevas'}${top?' de «'+top+'»':''}. Para buscar música nueva, vuelve a escanear la misma carpeta: las que ya tienes no se repiten.`});
 const drop=$('#drop');let dc=0;
 addEventListener('dragenter',e=>{if([...(e.dataTransfer?.types||[])].includes('Files')){dc++;drop.classList.add('show')}});
 addEventListener('dragleave',()=>{if(--dc<=0){dc=0;drop.classList.remove('show')}});
@@ -1366,6 +1372,24 @@ $('#bScan').addEventListener('click',scan);
 $('#dirForm').addEventListener('submit',e=>{e.preventDefault();scan()});
 let lrcRun=0;
 async function checkLrc(){if(!dk)return;const run=++lrcRun;lrcHas.clear();let n=0;for(const s of songs.filter(x=>x.path)){if(run!==lrcRun)return;try{if(await dk.fs.exists(s.path.replace(/\.[^.\/\\]+$/,'.lrc')))lrcHas.add(s.id)}catch(e){}if(++n%150===0){renderNav();if(view==='lyrics')renderView()}}renderNav();if(view==='lyrics')renderView()}
+
+// ---- Escanear carpeta (celular, navegador y archivo descargado) ----
+const relMap=new WeakMap();let dirHandle=null;
+const canPickDir=()=>{try{return typeof window.showDirectoryPicker==='function'&&window.self===window.top}catch(e){return false}};
+async function walkHandle(h,prefix,out){for await(const [name,e] of h.entries()){if(name.startsWith('.'))continue;const rel=prefix+'/'+name;if(e.kind==='directory')await walkHandle(e,rel,out);else if(/\.(mp3|m4a|wav|ogg|oga|flac|aac|opus|webm|lrc|txt)$/i.test(name)){const f=await e.getFile();relMap.set(f,rel);out.push(f)}}return out}
+async function scanHandle(h,ask){
+ const msg=$('#scanMsg');
+ try{if(ask&&h.requestPermission&&(await h.requestPermission({mode:'read'}))!=='granted'){msg.textContent='No diste permiso para leer la carpeta.';return}
+  msg.textContent='Buscando canciones…';const before=songs.length,files=await walkHandle(h,h.name,[]);
+  await addFiles(files);const n=songs.length-before;msg.textContent=`Listo: ${n} ${n===1?'canción nueva':'canciones nuevas'} de «${h.name}». Toca «Volver a escanear» cuando agregues más música a esa carpeta.`}
+ catch(e){msg.textContent='No se pudo leer la carpeta. Intenta elegirla de nuevo.'}
+}
+$('#bScanW').addEventListener('click',async()=>{
+ if(canPickDir()){try{dirHandle=await window.showDirectoryPicker({id:'mi-musica',mode:'read'});await tx('meta','readwrite',st=>st.put(dirHandle,'dirHandle'));$('#bRescanW').hidden=false;await scanHandle(dirHandle,false)}catch(e){}return}
+ $('#scanMsg').textContent='Elige la carpeta. Si tu celular no te deja elegir una carpeta, usa «Agregar canciones» y selecciona todas.';$('#dirIn').click();
+});
+$('#bRescanW').addEventListener('click',()=>{if(dirHandle)scanHandle(dirHandle,true);else $('#dirIn').click()});
+async function loadDirHandle(){if(!canPickDir())return;try{const h=await tx('meta','readonly',st=>st.get('dirHandle'));if(h&&h.kind==='directory'){dirHandle=h;$('#bRescanW').hidden=false;$('#scanMsg').textContent=`Carpeta elegida: «${h.name}». Toca «Volver a escanear» para buscar canciones nuevas.`}}catch(e){}}
 async function initDesktop(){
  let d=null;try{d=await window.claude?.use?.('desktop')}catch(e){}
  if(!d)return;
@@ -1375,7 +1399,7 @@ async function initDesktop(){
   try{offer(await d.install.state())}catch(e){}
   return;
  }
- dk=d;$('#desk').hidden=false;$('#bInst').hidden=true;
+ dk=d;$('#desk').hidden=false;$('#scanBox').hidden=true;$('#bInst').hidden=true;
  dk.app.dock.setIcon(iconPNG()).catch(()=>{});
  dk.window.setOptions({width:1100,height:760,minWidth:420,minHeight:560}).catch(()=>{});
  try{if((await dk.os.platform())==='darwin'){mod='Cmd';$('#sysMsg').textContent='Cmd+Shift+Espacio pausa, Cmd+Shift+→ y ← cambian de canción, aunque estés en otra ventana.'}}catch(e){}
@@ -1394,7 +1418,7 @@ async function start(d){
  $('#q').value=q=d.q||'';
  view=d.view&&(d.view==='all'||d.view==='hidden'||d.view==='lyrics'||d.view==='artists'||d.view==='albums'||/^(dir|artist|album):/.test(String(d.view))||lists.some(l=>l.id===d.view))?d.view:'all';q=d.q||'';
  render();showNow();setBtns();
- initDesktop();initAI();updSortUI();checkRecap();retagAll();
+ initDesktop();initAI();loadDirHandle();updSortUI();checkRecap();retagAll();
 }
 async function retagAll(){let n=0;for(const s of songs){if(s.blob&&s.tagv!==4){applyTags(s,await tagsFromBlob(s.blob));await putSong(s);n++;if(n%20===0)renderView()}}if(n)render()}
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
