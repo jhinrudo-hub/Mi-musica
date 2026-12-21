@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<meta name="claude:search" content="Reproductor de música personal que funciona en el navegador. Cargas tus propios archivos de audio, los organizas en listas de reproducción y favoritas, y los escuchas con controles de reproducir, pausa, siguiente, aleatorio y repetir. Muestra la carátula de cada canción junto a un disco de vinilo que gira, un visualizador de barras sobre una banda verde bosque y un panel de letras que puedes escribir, pegar o cargar, con resaltado sincronizado. Parecido a una app de música como Spotify o iTunes, pero con tus archivos locales; instalada como app de escritorio lee tu carpeta de música y tiene atajos y controles en la bandeja. Organiza las canciones por las carpetas donde están guardadas, permite ocultar canciones y carpetas, e incluye un buscador por nombre, artista o letra, orden por título, duración o año con barra lateral para bajar rápido, cola de reproducción visible en modo aleatorio, apartados de artistas y álbumes con carátulas, opción para seguir sonando aunque suene otro audio, IA que explica líneas de las letras, pestaña para ver qué canciones tienen letra, botón para escanear la carpeta de música, búsqueda y pegado rápido de letras, historial de escucha con resumen mensual, temas de color y un asistente con IA que corrige nombres, arma listas y ordena letras.">
+<meta name="claude:search" content="Reproductor de música personal que funciona en el navegador. Cargas tus propios archivos de audio, los organizas en listas de reproducción y favoritas, y los escuchas con controles de reproducir, pausa, siguiente, aleatorio y repetir. Muestra la carátula de cada canción junto a un disco de vinilo que gira, un visualizador de barras sobre una banda verde bosque y un panel de letras que puedes escribir, pegar o cargar, con resaltado sincronizado. Parecido a una app de música como Spotify o iTunes, pero con tus archivos locales; instalada como app de escritorio lee tu carpeta de música y tiene atajos y controles en la bandeja. Organiza las canciones por las carpetas donde están guardadas, permite ocultar canciones y carpetas, e incluye un buscador por nombre, artista o letra, orden por título, duración o año con barra lateral para bajar rápido, cola de reproducción visible en modo aleatorio, apartados de artistas y álbumes con carátulas, opción para seguir sonando aunque suene otro audio, IA que explica líneas de las letras, pestaña para ver qué canciones tienen letra, botón para escanear la carpeta de música, recuerda la canción al volver a abrir la app, pausa al desconectar audífonos, botón para borrar carpetas de la app, búsqueda y pegado rápido de letras, historial de escucha con resumen mensual, temas de color y un asistente con IA que corrige nombres, arma listas y ordena letras.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;800&display=swap" rel="stylesheet">
@@ -679,6 +679,50 @@ addEventListener('scroll',()=>{if(!railRaf)railRaf=requestAnimationFrame(()=>{ra
  rail.addEventListener('pointerup',up);rail.addEventListener('pointercancel',up);
 }
 
+
+// ---- Borrar una carpeta de la app (nunca borra los archivos del disco) ----
+let exDirs=new Set();
+async function deleteDir(k){
+ const gone=new Set(songs.filter(x=>inDir(x,k)).map(x=>x.id));if(!gone.size){view='all';render();return}
+ const label=dirLabel(k);
+ if(gone.has(curId)){userPaused=true;audio.pause();audio.removeAttribute('src');curId=null;qi=-1;showNow();setBtns()}
+ const qIds=order.map(i=>queue[i]).filter(id=>!gone.has(id)),cur=curId;queue=queue.filter(id=>!gone.has(id));const ix=new Map(queue.map((id,i)=>[id,i]));order=qIds.map(id=>ix.get(id));pos=cur?order.indexOf(ix.get(cur)):-1;qi=cur?ix.get(cur):-1;
+ for(const s of songs)if(gone.has(s.id)){if(!s.path)tx('songs','readwrite',st=>st.delete(s.id));if(urls[s.id]){URL.revokeObjectURL(urls[s.id]);delete urls[s.id]}if(artUrls[s.id]){URL.revokeObjectURL(artUrls[s.id]);delete artUrls[s.id]}}
+ songs=songs.filter(x=>!gone.has(x.id));
+ lists.forEach(l=>l.songs=l.songs.filter(id=>!gone.has(id)));saveLists();
+ for(const id of gone){if(lyrText[id]){delete lyrText[id];tx('meta','readwrite',st=>st.delete('lyr:'+id))}delete lyrCache[id];delete ov[id];hid.songs.delete(id)}
+ tx('meta','readwrite',st=>st.put(ov,'overrides'));
+ for(const h of [...hid.dirs])if(within(h,k))hid.dirs.delete(h);saveHid();
+ if(k[0]==='d'){exDirs.add(k);await tx('meta','readwrite',st=>st.put([...exDirs],'exdirs'))}
+ view='all';render();saveSession();
+ toast(`Carpeta «${label}» borrada de la app (${gone.size} ${gone.size===1?'canción':'canciones'}). Tus archivos no se borraron.`);
+}
+
+// ---- Recordar la canción al salir y volver a entrar ----
+let lastSave=0,restored=false;
+function saveSession(){try{if(!curId||!restoredOk()){if(!curId&&restored)localStorage.removeItem('mimusica:sess');return}LS.set('sess',{id:curId,t:Math.floor(audio.currentTime||0),queue,order:order.map(i=>queue[i]),from:queueFrom})}catch(e){}}
+const restoredOk=()=>restored||!LS.get('sess',null);
+audio.addEventListener('timeupdate',()=>{const n=Date.now();if(n-lastSave>4000){lastSave=n;saveSession()}});
+audio.addEventListener('pause',saveSession);
+addEventListener('pagehide',saveSession);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveSession()});
+async function restoreSession(){
+ if(restored||curId)return;const ss=LS.get('sess',null);if(!ss||!ss.id){restored=true;return}
+ const s=byId(ss.id);if(!s){if(!s&&!String(ss.id).startsWith('f:'))restored=true;return}
+ if(s.path&&!dk)return;
+ restored=true;
+ queue=(Array.isArray(ss.queue)?ss.queue:[]).filter(byId);if(!queue.includes(ss.id))queue=[ss.id];
+ const ix=new Map(queue.map((id,i)=>[id,i]));order=(Array.isArray(ss.order)?ss.order:[]).filter(id=>ix.has(id)).map(id=>ix.get(id));if(order.length!==queue.length)order=[...queue.keys()];
+ queueFrom=ss.from||'all';qi=ix.get(ss.id);pos=order.indexOf(qi);curId=ss.id;
+ let url;
+ if(s.path){try{const bytes=await dk.fs.readFile(s.path);if(!s.tagged||s.tagv!==4)applyTags(s,parseAll(bytes));if(folderUrl)URL.revokeObjectURL(folderUrl);folderUrl=url=URL.createObjectURL(new Blob([bytes],{type:MIME[(s.path.split('.').pop()||'').toLowerCase()]||'audio/mpeg'}))}catch(e){curId=null;return}}
+ else url=urls[s.id]||(urls[s.id]=URL.createObjectURL(s.blob));
+ userPaused=true;switchT=Date.now();audio.src=url;
+ const t=+ss.t||0;if(t>0)audio.addEventListener('loadedmetadata',()=>{try{audio.currentTime=Math.min(t,Math.max(0,(audio.duration||t+2)-2))}catch(e){}},{once:true});
+ showNow();renderView();setBtns();updNext();
+ if(t>0)setTimeout(()=>{$('#tCur').textContent=fmt(t)},300);
+}
+
 // ---- Cola de reproducción ----
 let queueOpen=false;
 function upcoming(n){const out=[];for(let p=pos+1;p<order.length&&out.length<n;p++)out.push(p);if(repeat==='all'&&out.length<n&&order.length>1&&!shuffle)for(let p=0;p<pos&&out.length<n;p++)out.push(p);return out}
@@ -887,7 +931,7 @@ function viewIds(){if(q.trim()){const r=searchAll(q);return [...r.hit,...r.lyr.m
 const isFav=id=>lists[0].songs.includes(id);
 
 function renderNav(){
- const cnt=arr=>arr.filter(id=>{const x=byId(id);return x&&visible(x)}).length,nh=hid.songs.size+hid.dirs.size;
+ const cnt=arr=>arr.filter(id=>{const x=byId(id);return x&&visible(x)}).length,nh=hid.songs.size+hid.dirs.size+exDirs.size;
  libCache=null;const LB=lib();
  const items=[{id:'all',name:'Biblioteca',n:songs.filter(visible).length},{id:'artists',name:'Artistas',n:LB.ar.size,noShuf:1,ic:I.mic},{id:'albums',name:'Álbumes',n:LB.al.size,noShuf:1,ic:I.disc},{id:'lyrics',name:'Letras',n:songs.filter(x=>visible(x)&&hasLyr(x)).length,noShuf:1,ic:I.lyr},...lists.map(l=>({id:l.id,name:l.name,n:cnt(l.songs)}))];
  if(nh)items.push({id:'hidden',name:'Ocultas',n:nh,noShuf:1,cls:' hid'});
@@ -919,12 +963,13 @@ function renderView(){
  const userList=!searching&&L&&L.id!=='fav';
  if(isDir)meta+=' · '+esc(dirPath(view.slice(4)));if(isHid)meta='No suenan en la biblioteca, las listas, las carpetas ni el aleatorio';
  let r=null;if(searching){r=searchAll(q);meta=`${r.hit.length} por nombre · ${r.lyr.length} en letras, para “${esc(q.trim())}”`}
- let h=`<div class="head"><div>${renaming&&userList?`<form class="renm" id="renForm"><input id="renName" type="text" value="${esc(name)}" maxlength="60" aria-label="Nuevo nombre"><button class="btn s" style="background:var(--card)">Guardar</button></form>`:`<h2>${esc(name)}</h2>`}<div class="meta">${meta}</div></div><div class="acts">${ids.length?`<button class="btn p" data-act="playall">${I.play}Reproducir</button><button class="btn s" data-act="shufall">${I.shuf}Aleatorio</button>`:''}${userList&&!renaming?`<button class="btn s" data-act="ren">Renombrar</button><button class="btn d" data-act="dellist">${confirmList?'¿Borrar la lista?':'Borrar lista'}</button>`:''}${searching?'<button class="btn s" data-act="clearq">Limpiar búsqueda</button>':''}${isDir?`<button class="btn d" data-act="hidedir">${I.eyeOff}Ocultar carpeta</button>`:''}${!searching&&view==='all'?`<label class="btn s" for="dirIn">${I.folder}Agregar carpeta</label>`:''}</div></div>`;
+ let h=`<div class="head"><div>${renaming&&userList?`<form class="renm" id="renForm"><input id="renName" type="text" value="${esc(name)}" maxlength="60" aria-label="Nuevo nombre"><button class="btn s" style="background:var(--card)">Guardar</button></form>`:`<h2>${esc(name)}</h2>`}<div class="meta">${meta}</div></div><div class="acts">${ids.length?`<button class="btn p" data-act="playall">${I.play}Reproducir</button><button class="btn s" data-act="shufall">${I.shuf}Aleatorio</button>`:''}${userList&&!renaming?`<button class="btn s" data-act="ren">Renombrar</button><button class="btn d" data-act="dellist">${confirmList?'¿Borrar la lista?':'Borrar lista'}</button>`:''}${searching?'<button class="btn s" data-act="clearq">Limpiar búsqueda</button>':''}${isDir?`<button class="btn d" data-act="hidedir">${I.eyeOff}Ocultar carpeta</button><button class="btn d" data-act="deldir">${I.x}${confirmList?'¿Borrar «'+esc(dirLabel(view.slice(4)))+'» de la app? Toca otra vez':'Borrar carpeta'}</button>`:''}${!searching&&view==='all'?`<label class="btn s" for="dirIn">${I.folder}Agregar carpeta</label>`:''}</div></div>`;
  if(isHid){
+  if(exDirs.size)h+='<h3 class="sec">Carpetas borradas de la app (PC)</h3>'+[...exDirs].map(k=>`<div class="dirrow"><div><div class="t">${I.folder}${esc(dirLabel(k))}</div><div class="a">${esc(dirPath(k))}</div></div><button class="mini-b" data-act="unexdir" data-k="${esc(k)}">${I.plus}Volver a agregar</button></div>`).join('');
   const ds=[...hid.dirs];
   if(ds.length)h+='<h3 class="sec">Carpetas ocultas</h3>'+ds.map(k=>`<div class="dirrow"><div><div class="t">${I.folder}${esc(dirLabel(k))}</div><div class="a">${esc(dirPath(k))} · ${songs.filter(x=>inDir(x,k)).length} canciones</div></div><button class="mini-b" data-act="unhidedir" data-k="${esc(k)}">${I.eye}Mostrar</button></div>`).join('');
   if(hid.songs.size)h+='<h3 class="sec">Canciones ocultas</h3>';
-  else if(!ds.length){h+='<div class="empty"><h3>No tienes nada oculto</h3><p>Usa el botón + de una canción o abre una carpeta para ocultarla.</p></div>';$('#view').innerHTML=h;return}
+  else if(!ds.length&&!exDirs.size){h+='<div class="empty"><h3>No tienes nada oculto</h3><p>Usa el botón + de una canción o abre una carpeta para ocultarla.</p></div>';$('#view').innerHTML=h;return}
  }
  if(!songs.length){h+=`<div class="empty"><h3>Tu biblioteca está vacía</h3><p>Agrega tus archivos de música (MP3, M4A, WAV…) con el botón o arrastrándolos a esta página. Si agregas una carpeta completa, se organiza según sus subcarpetas. Se quedan guardados en este navegador.</p><div class="acts"><label class="btn p" for="file">${I.add}Agregar canciones</label><label class="btn s" for="dirIn">${I.folder}Agregar carpeta</label><button class="btn s" data-act="demo">Probar con una pista de demostración</button></div></div>`}
  else if(!ids.length&&isHid){}
@@ -967,6 +1012,7 @@ function initAudio(){if(ctx||PHONE)return;try{ctx=new (window.AudioContext||wind
 const MIME={mp3:'audio/mpeg',m4a:'audio/mp4',aac:'audio/aac',wav:'audio/wav',ogg:'audio/ogg',oga:'audio/ogg',opus:'audio/ogg',flac:'audio/flac',webm:'audio/webm'};
 let folderUrl=null,loadSeq=0;
 async function load(i){
+ restored=true;
  qi=i;curId=queue[i];const s=byId(curId);if(!s)return;const seq=++loadSeq;
  initAudio();try{ctx&&ctx.state==='suspended'&&ctx.resume()}catch(e){}
  showNow();renderView();
@@ -978,7 +1024,7 @@ async function load(i){
   url=urls[curId]||(urls[curId]=URL.createObjectURL(s.blob));
   if(!s.tagged){tagsFromBlob(s.blob).then(t=>{applyTags(s,t);putSong(s);if(curId===s.id)showNow();renderView()})}
  }
- userPaused=false;switchT=Date.now();audio.src=url;audio.play().catch(()=>{});setBtns();
+ userPaused=false;switchT=Date.now();audio.src=url;audio.play().catch(()=>{});setBtns();saveSession();
 }
 function mix(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function buildOrder(first){const n=queue.length,rest=[...Array(n).keys()].filter(x=>x!==first);order=shuffle?[first,...mix(rest)]:[...Array(n).keys()];pos=order.indexOf(first)}
@@ -1014,11 +1060,16 @@ $('#bMute').addEventListener('click',()=>{audio.muted=!audio.muted;$('#bMute').i
 let keepOn=LS.get('keep',false),userPaused=false,switchT=0,resumeT=null,resumeN=0;
 function tryResume(){
  clearTimeout(resumeT);
+ if(Date.now()-devT<4000&&audio.paused){userPaused=true;return}
  if(!keepOn||userPaused||!curId||!audio.paused||audio.ended)return;
  audio.play().then(()=>{resumeN=0}).catch(()=>{});
  resumeN++;if(resumeN<80)resumeT=setTimeout(tryResume,resumeN<6?1500:4000);
 }
-audio.addEventListener('pause',()=>{if(!keepOn||userPaused||audio.ended||Date.now()-switchT<900)return;resumeN=0;clearTimeout(resumeT);resumeT=setTimeout(tryResume,1200)});
+// Audífonos: si se desconectan, la música se pausa y no vuelve sola
+let devT=0,devCount=-1;
+async function countDev(){try{return (await navigator.mediaDevices.enumerateDevices()).length}catch(e){return -1}}
+try{if(navigator.mediaDevices&&navigator.mediaDevices.addEventListener){countDev().then(n=>devCount=n);navigator.mediaDevices.addEventListener('devicechange',async()=>{devT=Date.now();const n=await countDev(),fewer=devCount>=0&&n>=0&&n<devCount;devCount=n;if(fewer&&curId){const wasPlaying=!audio.paused;userPaused=true;clearTimeout(resumeT);if(wasPlaying){audio.pause();toast('Se desconectaron los audífonos: la música quedó en pausa')}}})}}catch(e){}
+audio.addEventListener('pause',()=>{if(Date.now()-devT<4000){userPaused=true;return}if(!keepOn||userPaused||audio.ended||Date.now()-switchT<900)return;resumeN=0;clearTimeout(resumeT);resumeT=setTimeout(tryResume,1200)});
 audio.addEventListener('play',()=>{clearTimeout(resumeT);resumeN=0});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')tryResume()});
 addEventListener('focus',tryResume);
@@ -1066,7 +1117,7 @@ $('#view').addEventListener('click',async e=>{
  const go=e.target.closest('[data-go]');if(go&&go.dataset.go!=='artist:'){e.stopPropagation();openView(go.dataset.go);return}
  const b=e.target.closest('[data-act]');if(!b)return;const act=b.dataset.act,row=b.closest('.row'),id=row?.dataset.id;
  if(act!=='del'&&delPending){delPending=null}
- if(act!=='dellist')confirmList=false;
+ if(act!=='dellist'&&act!=='deldir')confirmList=false;
  if(act==='play')playList(viewIds(),+b.dataset.i,view);
  else if(act==='playall')playList(viewIds(),0,view);
  else if(act==='shufall')playList(viewIds(),0,view,true);
@@ -1082,6 +1133,8 @@ $('#view').addEventListener('click',async e=>{
   render();
  }
  else if(act==='ren'){renaming=true;renderView()}
+ else if(act==='deldir'){if(!confirmList){confirmList=true;renderView();return}confirmList=false;await deleteDir(view.slice(4))}
+ else if(act==='unexdir'){exDirs.delete(b.dataset.k);await tx('meta','readwrite',st=>st.put([...exDirs],'exdirs'));render();toast('Listo. Toca «Volver a leer» en Carpeta de música para que vuelvan sus canciones')}
  else if(act==='hidedir'){const k=view.slice(4);hid.dirs.add(k);saveHid();view='all';render();toast('Carpeta oculta: '+dirLabel(k)+'. Puedes mostrarla de nuevo en «Ocultas»')}
  else if(act==='unhidedir'){hid.dirs.delete(b.dataset.k);saveHid();if(!hid.songs.size&&!hid.dirs.size)view='all';render();toast('Carpeta visible de nuevo')}
  else if(act==='unhide'){hid.songs.delete(id);saveHid();if(!hid.songs.size&&!hid.dirs.size)view='all';render();toast('Canción visible de nuevo')}
@@ -1353,8 +1406,9 @@ $('#bSys').addEventListener('click',()=>{if(!dk)return;sysDenied?dk.permissions.
 const AUD=/\.(mp3|m4a|wav|ogg|oga|flac|aac|opus|webm)$/i;
 async function scan(){
  if(!dk)return;const root=$('#dir').value.trim()||'~/Music',btn=$('#bScan'),msg=$('#dirMsg');btn.disabled=true;msg.textContent='Buscando canciones…';
- const found=[];let dirs=0;
+ const found=[];let dirs=0;const rootW=root.replace(/[\\/]+$/,'');
  async function walk(p,depth,top){
+  if(depth>0&&exDirs.size){const rel='d:'+p.slice(rootW.length+1);for(const x of exDirs)if(within(rel,x))return}
   if(depth>8||found.length>=10000)return;let ents;try{ents=await dk.fs.readdir(p)}catch(e){if(depth===0)throw e;return}
   if(++dirs%20===0)msg.textContent=`Buscando… ${found.length} canciones`;
   for(const e of ents){if(e.name.startsWith('.'))continue;const f=p.replace(/[\\/]+$/,'')+'/'+e.name;if(e.isDirectory)await walk(f,depth+1,depth===0?e.name:top);else if(e.isFile&&AUD.test(e.name))found.push({f,name:e.name,top})}
@@ -1364,7 +1418,7 @@ async function scan(){
  const old=new Map(songs.filter(s=>s.path).map(s=>[s.path,s]));songs=songs.filter(s=>!s.path);
  for(const x of found){const o=old.get(x.f);if(o){o.fsrc='d';o.folder=relDir(x.f);if(o.tagv!==4&&!(ov[o.id]&&ov[o.id].artist))o.artist=parseName(x.name).artist;songs.push(o);continue}let{artist,title}=parseName(x.name);title=title.replace(/^\d{1,3}[\s.\-_]+/,'')||title;const ns={id:'f:'+x.f,path:x.f,title,artist,added:0,dur:0,fsrc:'d',folder:relDir(x.f)};applyOv(ns);songs.push(ns)}
  LS.set('dir',root);btn.disabled=false;$('#fWrap').hidden=false;btn.textContent='Volver a leer';
- checkLrc();
+ checkLrc();restoreSession();
  msg.textContent=found.length?`${found.length} ${found.length===1?'canción encontrada':'canciones encontradas'}. Se leen desde tu disco, sin copiarlas.`:'No encontré canciones en esa carpeta.';
  render();showNow();
 }
@@ -1413,12 +1467,12 @@ const snap=()=>{try{window.claude?.hot?.snapshot(()=>({view,q}))}catch(e){}};
 async function start(d){
  d=d||{};
  db=await openDB();
- if(db){const all=await tx('songs','readonly',s=>s.getAll());if(all)songs=all.sort((a,b)=>a.added-b.added);const pl=await tx('meta','readonly',s=>s.get('playlists'));const o=await tx('meta','readonly',s=>s.get('overrides'));const hd=await tx('meta','readonly',s=>s.get('hidden'));if(hd&&Array.isArray(hd.songs))hid={songs:new Set(hd.songs),dirs:new Set(hd.dirs||[])};if(o&&typeof o==='object')ov=o;const ks=await tx('meta','readonly',s=>s.getAllKeys()),vs=await tx('meta','readonly',s=>s.getAll());if(ks&&vs)ks.forEach((k,i)=>{if(typeof k==='string'&&k.startsWith('lyr:')&&typeof vs[i]==='string')lyrText[k.slice(4)]=vs[i];if(typeof k==='string'&&k.startsWith('hist:')&&Array.isArray(vs[i]))histByMonth[k.slice(5)]=vs[i]});if(Array.isArray(pl)&&pl.length&&pl[0].id==='fav')lists=pl}
+ if(db){const all=await tx('songs','readonly',s=>s.getAll());if(all)songs=all.sort((a,b)=>a.added-b.added);const pl=await tx('meta','readonly',s=>s.get('playlists'));const o=await tx('meta','readonly',s=>s.get('overrides'));const exd=await tx('meta','readonly',s=>s.get('exdirs'));if(Array.isArray(exd))exDirs=new Set(exd);const hd=await tx('meta','readonly',s=>s.get('hidden'));if(hd&&Array.isArray(hd.songs))hid={songs:new Set(hd.songs),dirs:new Set(hd.dirs||[])};if(o&&typeof o==='object')ov=o;const ks=await tx('meta','readonly',s=>s.getAllKeys()),vs=await tx('meta','readonly',s=>s.getAll());if(ks&&vs)ks.forEach((k,i)=>{if(typeof k==='string'&&k.startsWith('lyr:')&&typeof vs[i]==='string')lyrText[k.slice(4)]=vs[i];if(typeof k==='string'&&k.startsWith('hist:')&&Array.isArray(vs[i]))histByMonth[k.slice(5)]=vs[i]});if(Array.isArray(pl)&&pl.length&&pl[0].id==='fav')lists=pl}
  else saveOk=false;
  $('#q').value=q=d.q||'';
  view=d.view&&(d.view==='all'||d.view==='hidden'||d.view==='lyrics'||d.view==='artists'||d.view==='albums'||/^(dir|artist|album):/.test(String(d.view))||lists.some(l=>l.id===d.view))?d.view:'all';q=d.q||'';
  render();showNow();setBtns();
- initDesktop();initAI();loadDirHandle();updSortUI();checkRecap();retagAll();
+ initDesktop();initAI();loadDirHandle();restoreSession();updSortUI();checkRecap();retagAll();
 }
 async function retagAll(){let n=0;for(const s of songs){if(s.blob&&s.tagv!==4){applyTags(s,await tagsFromBlob(s.blob));await putSong(s);n++;if(n%20===0)renderView()}}if(n)render()}
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
